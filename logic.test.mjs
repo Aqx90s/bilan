@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import * as L from './logic.js';
+
+const r = (nous, eux, contract = null, coinche = false) => ({ nous, eux, contract, coinche });
+const play = (rounds) => rounds.reduce((s, x) => { const o = L.addRound(s, x); assert.ok(!o.error, JSON.stringify(o)); return o.state; }, L.newMatch());
+
+// totals
+assert.equal(L.roundTotal('bik', false), 16);
+assert.equal(L.roundTotal('trf', true), 32);
+assert.equal(L.roundTotal('san', false), 26);
+assert.equal(L.roundTotal('tou', true), 52);
+assert.equal(L.roundTotal(null, false), null);
+assert.equal(L.capotTotal('kir'), 25);
+assert.equal(L.capotTotal('san'), 35);
+
+// validation
+assert.deepEqual(L.validSums('bik', false), [16, 25]);
+assert.deepEqual(L.validSums('bik', true), [32]);
+assert.deepEqual(L.validSums('tou', false), [26, 35]);
+assert.deepEqual(L.validSums('san', true), [52]);
+assert.deepEqual(L.validSums(null, false), [16, 25, 26, 35, 32, 52]);
+assert.ok(L.validateRound(r(10, 6, 'bik')).ok);
+assert.ok(L.validateRound(r(25, 0, 'bik')).ok);
+assert.ok(!L.validateRound(r(10, 6, 'san')).ok);
+assert.ok(!L.validateRound(r(16, 0, 'bik', true)).ok);
+assert.ok(L.validateRound(r(40, 12, null)).ok);
+assert.ok(!L.validateRound(r(10, 8)).ok);
+assert.equal(L.validateRound(r(10, 8)).sum, 18);
+assert.ok(!L.validateRound(r(-1, 17)).ok);
+assert.ok(!L.validateRound(r(1.5, 14.5)).ok);
+assert.ok(!L.validateRound(r(NaN, 16)).ok);
+
+// autofill
+assert.equal(L.autofill(10, 'bik', false), 6);
+assert.equal(L.autofill(25, 'bik', false), 0);
+assert.equal(L.autofill(35, 'san', false), 0);
+assert.equal(L.autofill(20, 'san', false), 6);
+assert.equal(L.autofill(30, 'karo', true), 2);
+assert.equal(L.autofill(20, 'san', true), 32);
+assert.equal(L.autofill(10, null, false), null);
+assert.equal(L.autofill(20, 'bik', false), null); // exceeds total
+
+// win / tie / masha
+let s = play(Array(6).fill(r(16, 0, 'bik')));
+assert.equal(L.winner(s), null); // 96 vs 0
+s = play([...Array(6).fill(r(16, 0, 'bik')), r(0, 16, 'bik')]);
+assert.equal(L.winner(s), null); // 96 vs 16
+s = play([...Array(6).fill(r(16, 0, 'bik')), r(10, 6, 'bik')]);
+assert.equal(L.winner(s), 'nous'); // 106 vs 6
+assert.equal(L.totals(s).nous, 106);
+// finished match refuses more rounds
+assert.equal(L.addRound(s, r(16, 0, 'bik')).error, 'finished');
+// invalid sum not saved
+const bad = L.addRound(L.newMatch(), r(10, 8));
+assert.equal(bad.error, 'sum');
+assert.equal(bad.state.rounds.length, 0);
+// both >=100: higher wins, tie keeps playing, next round decides
+const S = (n, e) => ({ rounds: [r(n, e)], masha: null }); // seed score (no validation)
+s = L.addRound(S(96, 90), r(10, 16)).state; // 106 vs 106
+assert.equal(L.winner(s), null);
+assert.equal(L.winner(L.addRound(s, r(16, 0, 'bik')).state), 'nous');
+assert.equal(L.winner(L.addRound(s, r(0, 16, 'bik')).state), 'eux');
+assert.equal(L.winner(L.addRound(S(96, 96), r(10, 6, 'bik')).state), 'nous'); // 106 vs 102
+assert.equal(L.winner(L.addRound(S(96, 96), r(6, 10, 'bik')).state), 'eux');
+// masha
+s = L.mashaWin(L.newMatch(), 'eux');
+assert.equal(L.winner(s), 'eux');
+assert.equal(L.winner(L.undo(s)), null);
+s = play([r(16, 0, 'bik')]);
+assert.equal(L.undo(s).rounds.length, 0);
+assert.equal(L.undo(L.newMatch()).rounds.length, 0);
+console.log('all tests passed');

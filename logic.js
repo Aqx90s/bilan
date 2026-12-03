@@ -1,0 +1,77 @@
+// Pure scoring logic for Mauritanian Belote. No DOM.
+export const SUITS = ['bik', 'kir', 'karo', 'trf'];
+export const CONTRACTS = [...SUITS, 'san', 'tou'];
+export const ALL_SUMS = [16, 25, 26, 35, 32, 52];
+export const TARGET = 100;
+
+const isSuit = (c) => SUITS.includes(c);
+
+// Normal round total for a contract (null if no contract).
+export function roundTotal(contract, coinche) {
+  if (!contract) return null;
+  const base = isSuit(contract) ? 16 : 26;
+  return coinche ? base * 2 : base;
+}
+// Capot total (25 / 35); coinche never raises it.
+export const capotTotal = (contract) => (isSuit(contract) ? 25 : 35);
+
+export function validSums(contract, coinche) {
+  if (!contract) return [...ALL_SUMS];
+  if (isSuit(contract)) return coinche ? [32] : [16, 25];
+  return coinche ? [52] : [26, 35];
+}
+
+const isInt = (n) => Number.isInteger(n) && n >= 0;
+
+// {nous, eux, contract, coinche} -> {ok, sum, valid}
+export function validateRound({ nous, eux, contract, coinche }) {
+  const valid = validSums(contract, coinche);
+  if (!isInt(nous) || !isInt(eux)) return { ok: false, sum: null, valid };
+  const sum = nous + eux;
+  return { ok: valid.includes(sum), sum, valid };
+}
+
+// Value for the other team after typing `typed`; null = don't autofill.
+export function autofill(typed, contract, coinche) {
+  if (!contract || !isInt(typed)) return null;
+  if (!coinche && typed === capotTotal(contract)) return 0;
+  const other = roundTotal(contract, coinche) - typed;
+  return other >= 0 ? other : null;
+}
+
+export const newMatch = () => ({ rounds: [], masha: null });
+
+export function totals(state) {
+  return state.rounds.reduce(
+    (t, r) => ({ nous: t.nous + r.nous, eux: t.eux + r.eux }),
+    { nous: 0, eux: 0 }
+  );
+}
+
+// 'nous' | 'eux' | null. Masha wins at once; else >=100 rules (tie keeps playing).
+export function winner(state) {
+  if (state.masha) return state.masha;
+  const { nous, eux } = totals(state);
+  if (nous < TARGET && eux < TARGET) return null;
+  if (nous === eux) return null;
+  return nous > eux ? 'nous' : 'eux';
+}
+
+// Returns {state, error?}; invalid or finished match leaves state unchanged.
+export function addRound(state, { nous, eux, contract = null, coinche = false }) {
+  if (winner(state)) return { state, error: 'finished' };
+  const v = validateRound({ nous, eux, contract, coinche });
+  if (!v.ok) return { state, error: 'sum', sum: v.sum, valid: v.valid };
+  const round = { nous, eux, contract, coinche: !!coinche };
+  return { state: { ...state, rounds: [...state.rounds, round] } };
+}
+
+export function mashaWin(state, team) {
+  return winner(state) ? state : { ...state, masha: team };
+}
+
+// Undo: clears مسحة first, otherwise removes the last round.
+export function undo(state) {
+  if (state.masha) return { ...state, masha: null };
+  return { ...state, rounds: state.rounds.slice(0, -1) };
+}
