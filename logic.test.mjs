@@ -78,3 +78,12 @@ assert.equal(vr({ nous: 25, eux: 0, contract: null, coinche: false }).ok, true);
 assert.equal(vr({ nous: 30, eux: 5, contract: 'san', coinche: false }).ok, false);
 assert.equal(vr({ nous: 0, eux: 35, contract: 'tou', coinche: false }).ok, true);
 console.log('capot checks passed');
+
+// one score typed, no contract
+import { fillOther } from './logic.js';
+for (const v of [25, 26, 32, 35, 52]) assert.equal(fillOther(v, null, false), 0);
+assert.equal(fillOther(16, null, false), undefined);   // ask: قبيلة -> 0, صان/تو -> 10
+assert.equal(fillOther(16, 'suit', false), 0);
+assert.equal(fillOther(16, 'santou', false), 10);
+assert.equal(fillOther(20, 'suit', false), null);      // impossible in a suit round
+console.log('fill checks passed');

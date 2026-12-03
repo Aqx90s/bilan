@@ -1,10 +1,11 @@
 // Pure scoring logic for Mauritanian Belote. No DOM.
 export const SUITS = ['bik', 'kir', 'karo', 'trf'];
-export const CONTRACTS = [...SUITS, 'san', 'tou'];
+// UI groups: 'suit' = القبائل, 'santou' = صان / تو (old per-suit keys still score right)
+export const CONTRACTS = ['suit', 'santou'];
 export const ALL_SUMS = [16, 25, 26, 35, 32, 52];
 export const TARGET = 100;
 
-const isSuit = (c) => SUITS.includes(c);
+const isSuit = (c) => c === 'suit' || SUITS.includes(c);
 
 // Normal round total for a contract (null if no contract).
 export function roundTotal(contract, coinche) {
@@ -39,6 +40,15 @@ export function autofill(typed, contract, coinche) {
   if (!coinche && typed === capotTotal(contract)) return 0;
   const other = roundTotal(contract, coinche) - typed;
   return other >= 0 ? other : null;
+}
+
+// One score typed, no contract: these totals mean the other team got nothing.
+const ALONE_ZERO = [25, 26, 32, 35, 52];
+// Other team's score when only one is typed. undefined = ask the contract; null = impossible.
+export function fillOther(typed, contract, coinche) {
+  if (contract) return autofill(typed, contract, coinche);
+  if (!isInt(typed)) return null;
+  return ALONE_ZERO.includes(typed) ? 0 : undefined;
 }
 
 export const newMatch = () => ({ rounds: [], masha: null });

@@ -1,4 +1,4 @@
-import { CONTRACTS, SUITS, addRound, autofill, mashaWin, validSums, newMatch, totals, undo, winner } from './logic.js';
+import { CONTRACTS, SUITS, addRound, fillOther, mashaWin, validSums, newMatch, totals, undo, winner } from './logic.js';
 import { STRINGS } from './strings.js';
 
 const KEY = 'belote-mr-v1';
@@ -12,14 +12,16 @@ const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state }))
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
 
 // On save: if only one score is typed, fill the other from the contract's total.
-function fillEmpty() {
+// returns 'ok' | 'ask' (contract unknown) | 'bad'
+function fillEmpty(c) {
   const n = $('nous'), e = $('eux');
-  if ((n.value === '') === (e.value === '')) return true;
+  if ((n.value === '') === (e.value === '')) return 'ok';
   const [from, to] = n.value === '' ? [e, n] : [n, e];
-  const v = autofill(num(from), contract, coinche);
-  if (v === null) return false;
+  const v = fillOther(num(from), c, coinche);
+  if (v === undefined) return 'ask';
+  if (v === null) return 'bad';
   to.value = v;
-  return true;
+  return 'ok';
 }
 
 function render() {
@@ -34,11 +36,10 @@ function render() {
   $('cbtns').replaceChildren(...[null, ...CONTRACTS].map((c) => {
     const b = document.createElement('button');
     b.textContent = c ? s[c] : s.none;
-    b.className = 'chip' + (c === contract ? ' on' : '') + (c && SUITS.includes(c) ? ' suit' : '');
+    b.className = 'chip' + (c === contract ? ' on' : '');
     b.onclick = () => { contract = c; render(); };
     return b;
   }));
-  $('tribes').textContent = `${s.tribes}: ${SUITS.map((c) => s[c]).join(' · ')}`;
   $('coinche').textContent = s.coinche;
   $('coinche').className = 'chip' + (coinche ? ' on' : '');
   $('save').textContent = s.save; $('save').disabled = !!w;
@@ -56,6 +57,7 @@ function render() {
   }) : [Object.assign(document.createElement('li'), { textContent: s.noRounds })]));
   $('setT').textContent = s.settings; $('langL').textContent = s.language; $('setClose').textContent = s.close;
   $('pickT').textContent = s.mashaPick; $('pickCancel').textContent = s.cancel;
+  $('askT').textContent = s.askContract; $('askSuit').textContent = s.suit; $('askSan').textContent = s.santou; $('askCancel').textContent = s.cancel;
   $('pickNous').textContent = s.nous; $('pickEux').textContent = s.eux;
   $('lang').replaceChildren(...Object.entries(STRINGS).map(([k, v]) => new Option(v.name, k, false, k === lang)));
   persist();
@@ -65,12 +67,18 @@ for (const id of ['nous', 'eux']) {
   $(id).addEventListener('input', () => { msg = ''; $('msg').textContent = ''; });
 }
 $('coinche').onclick = () => { coinche = !coinche; render(); };
-$('save').onclick = () => {
-  if (!winner(state) && !fillEmpty()) { msg = contract ? t().sumMsg(num($($('nous').value === '' ? 'eux' : 'nous')), validSums(contract, coinche)) : t().fillBoth; return render(); }
-  const o = addRound(state, { nous: num($('nous')), eux: num($('eux')), contract, coinche });
+function save(c) {
+  const f = winner(state) ? 'ok' : fillEmpty(c);
+  if (f === 'ask') return $('ask').showModal();
+  if (f === 'bad') { msg = c ? t().sumMsg(num($($('nous').value === '' ? 'eux' : 'nous')), validSums(c, coinche)) : t().fillBoth; return render(); }
+  const o = addRound(state, { nous: num($('nous')), eux: num($('eux')), contract: c, coinche });
   if (o.error) { msg = o.error === 'capot' ? t().capotMsg(o.sum) : o.error === 'sum' ? t().sumMsg(o.sum, o.valid) : ''; return render(); }
   state = o.state; msg = ''; $('nous').value = $('eux').value = ''; render();
-};
+}
+$('save').onclick = () => save(contract);
+$('askSuit').onclick = () => { $('ask').close(); save('suit'); };
+$('askSan').onclick = () => { $('ask').close(); save('santou'); };
+$('askCancel').onclick = () => $('ask').close();
 $('undo').onclick = () => { state = undo(state); render(); };
 // second tap confirms (confirm() is blocked in embedded viewers)
 let armed = 0;
