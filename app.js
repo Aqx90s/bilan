@@ -33,11 +33,11 @@ function render() {
   $('lblNous').textContent = $('inNousL').textContent = s.nous;
   $('lblEux').textContent = $('inEuxL').textContent = s.eux;
   $('ctLabel').textContent = s.contract;
-  $('cbtns').replaceChildren(...[null, ...CONTRACTS].map((c) => {
+  $('cbtns').replaceChildren(...CONTRACTS.map((c) => {
     const b = document.createElement('button');
-    b.textContent = c ? s[c] : s.none;
+    b.textContent = s[c];
     b.className = 'chip' + (c === contract ? ' on' : '');
-    b.onclick = () => { contract = c; render(); };
+    b.onclick = () => { contract = contract === c ? null : c; render(); }; // tap again = no contract
     return b;
   }));
   $('coinche').textContent = s.coinche;
