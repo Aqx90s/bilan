@@ -12,6 +12,8 @@ export const STRINGS = {
     wins: (t) => `فاز ${t}!`, target: 'المئة',
     tie: 'تعادل فوق المئة: الجولة القادمة تحسم.',
     confirmNew: 'اضغط مرة أخرى للتأكيد',
+    capotMsg: (sum) => `تأكّد من الأرقام: المجموع ${sum} يكون فقط إذا كان أحد الفريقين 0 (كبطة أو تيسة).`,
+    fillBoth: 'اكتب نتيجة الفريقين، أو اختر الضمانة ليكمل التطبيق الباقي.',
     sumMsg: (sum, valid) => `تأكّد من الأرقام: مجموع الجولة الآن ${sum ?? '؟'}، والمجموع يكون ${valid.join(' أو ')}.`,
   },
   fr: {
@@ -26,6 +28,8 @@ export const STRINGS = {
     wins: (t) => `${t} gagnent !`, target: 'Cent',
     tie: 'Égalité au-dessus de 100 : la prochaine manche décide.',
     confirmNew: 'Appuyez encore pour confirmer',
+    capotMsg: (sum) => `Vérifiez les chiffres : un total de ${sum} n'est possible que si une équipe a 0.`,
+    fillBoth: 'Saisissez les deux scores, ou choisissez le contrat pour compléter automatiquement.',
     sumMsg: (sum, valid) => `Vérifiez les chiffres : le total de la manche est ${sum ?? '?'}, il doit être ${valid.join(' ou ')}.`,
   },
   en: {
@@ -40,6 +44,8 @@ export const STRINGS = {
     wins: (t) => `${t} win!`, target: '100',
     tie: 'Tied above 100: the next round decides.',
     confirmNew: 'Tap again to confirm',
+    capotMsg: (sum) => `Check the numbers: a total of ${sum} is only possible when one team has 0.`,
+    fillBoth: 'Enter both scores, or pick the contract to fill in the other one.',
     sumMsg: (sum, valid) => `Check the numbers: the round total is ${sum ?? '?'}, it should be ${valid.join(' or ')}.`,
   },
 };

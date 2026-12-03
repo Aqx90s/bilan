@@ -28,7 +28,9 @@ export function validateRound({ nous, eux, contract, coinche }) {
   const valid = validSums(contract, coinche);
   if (!isInt(nous) || !isInt(eux)) return { ok: false, sum: null, valid };
   const sum = nous + eux;
-  return { ok: valid.includes(sum), sum, valid };
+  // 25 / 35 only exist as a capot: one team scored nothing
+  const capotBad = (sum === 25 || sum === 35) && nous !== 0 && eux !== 0;
+  return { ok: valid.includes(sum) && !capotBad, sum, valid, capotBad };
 }
 
 // Value for the other team after typing `typed`; null = don't autofill.
@@ -61,7 +63,7 @@ export function winner(state) {
 export function addRound(state, { nous, eux, contract = null, coinche = false }) {
   if (winner(state)) return { state, error: 'finished' };
   const v = validateRound({ nous, eux, contract, coinche });
-  if (!v.ok) return { state, error: 'sum', sum: v.sum, valid: v.valid };
+  if (!v.ok) return { state, error: v.capotBad ? 'capot' : 'sum', sum: v.sum, valid: v.valid };
   const round = { nous, eux, contract, coinche: !!coinche };
   return { state: { ...state, rounds: [...state.rounds, round] } };
 }

@@ -1,4 +1,4 @@
-import { CONTRACTS, SUITS, addRound, autofill, mashaWin, newMatch, totals, undo, winner } from './logic.js';
+import { CONTRACTS, SUITS, addRound, autofill, mashaWin, validSums, newMatch, totals, undo, winner } from './logic.js';
 import { STRINGS } from './strings.js';
 
 const KEY = 'belote-mr-v1';
@@ -6,16 +6,20 @@ const $ = (id) => document.getElementById(id);
 const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
 let lang = saved?.lang || 'ar';
 let state = saved?.state || newMatch();
-let contract = null, coinche = false, lastTyped = null, msg = '';
+let contract = null, coinche = false, msg = '';
 const t = () => STRINGS[lang];
 const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
 
-function applyAutofill() {
-  if (!lastTyped || !contract) return;
-  const from = $(lastTyped), to = $(lastTyped === 'nous' ? 'eux' : 'nous');
+// On save: if only one score is typed, fill the other from the contract's total.
+function fillEmpty() {
+  const n = $('nous'), e = $('eux');
+  if ((n.value === '') === (e.value === '')) return true;
+  const [from, to] = n.value === '' ? [e, n] : [n, e];
   const v = autofill(num(from), contract, coinche);
-  if (v !== null) to.value = v;
+  if (v === null) return false;
+  to.value = v;
+  return true;
 }
 
 function render() {
@@ -31,7 +35,7 @@ function render() {
     const b = document.createElement('button');
     b.textContent = c ? s[c] : s.none;
     b.className = 'chip' + (c === contract ? ' on' : '') + (c && SUITS.includes(c) ? ' suit' : '');
-    b.onclick = () => { contract = c; applyAutofill(); render(); };
+    b.onclick = () => { contract = c; render(); };
     return b;
   }));
   $('tribes').textContent = `${s.tribes}: ${SUITS.map((c) => s[c]).join(' · ')}`;
@@ -58,13 +62,14 @@ function render() {
 }
 
 for (const id of ['nous', 'eux']) {
-  $(id).addEventListener('input', () => { lastTyped = id; applyAutofill(); msg = ''; $('msg').textContent = ''; });
+  $(id).addEventListener('input', () => { msg = ''; $('msg').textContent = ''; });
 }
-$('coinche').onclick = () => { coinche = !coinche; applyAutofill(); render(); };
+$('coinche').onclick = () => { coinche = !coinche; render(); };
 $('save').onclick = () => {
+  if (!winner(state) && !fillEmpty()) { msg = contract ? t().sumMsg(num($($('nous').value === '' ? 'eux' : 'nous')), validSums(contract, coinche)) : t().fillBoth; return render(); }
   const o = addRound(state, { nous: num($('nous')), eux: num($('eux')), contract, coinche });
-  if (o.error) { msg = o.error === 'sum' ? t().sumMsg(o.sum, o.valid) : ''; return render(); }
-  state = o.state; msg = ''; $('nous').value = $('eux').value = ''; lastTyped = null; render();
+  if (o.error) { msg = o.error === 'capot' ? t().capotMsg(o.sum) : o.error === 'sum' ? t().sumMsg(o.sum, o.valid) : ''; return render(); }
+  state = o.state; msg = ''; $('nous').value = $('eux').value = ''; render();
 };
 $('undo').onclick = () => { state = undo(state); render(); };
 // second tap confirms (confirm() is blocked in embedded viewers)

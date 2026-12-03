@@ -70,3 +70,11 @@ s = play([r(16, 0, 'bik')]);
 assert.equal(L.undo(s).rounds.length, 0);
 assert.equal(L.undo(L.newMatch()).rounds.length, 0);
 console.log('all tests passed');
+
+// capot totals need one team at 0
+import { validateRound as vr } from './logic.js';
+assert.equal(vr({ nous: 20, eux: 5, contract: null, coinche: false }).ok, false);
+assert.equal(vr({ nous: 25, eux: 0, contract: null, coinche: false }).ok, true);
+assert.equal(vr({ nous: 30, eux: 5, contract: 'san', coinche: false }).ok, false);
+assert.equal(vr({ nous: 0, eux: 35, contract: 'tou', coinche: false }).ok, true);
+console.log('capot checks passed');
