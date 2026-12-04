@@ -126,7 +126,7 @@ function render() {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip q';
     b.setAttribute('aria-pressed', c === contract);
-    b.innerHTML = c === 'suit' ? QUAD + esc(s.tribes) : SANT + esc(s.santou);
+    b.innerHTML = c === 'suit' ? QUAD + esc(s.fill(16)) : SANT + esc(s.fill(26)); // the label says it completes the score
     b.onpointerdown = (e) => e.preventDefault(); // keep the field focused (keyboard stays open)
     b.onclick = () => { if ($('nous').value === '' && $('eux').value === '') { contract = contract === c ? null : c; return render(); } document.activeElement.blur(); save(c); }; // with a score typed, the pick saves at once
     return b;
