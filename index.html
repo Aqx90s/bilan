@@ -55,7 +55,8 @@ svg.i{width:20px;height:20px;flex:none}
 .n{font-family:var(--font-num);font-weight:700;font-size:25px;line-height:1;padding-bottom:6px;color:var(--ink-soft)}
 .n.z{opacity:.4}.r.ft .n{color:var(--ink)}
 /* the box = the current score of the hundred, right above the inputs */
-.sum{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:54px;border-bottom:2.5px solid var(--ink);text-align:center}
+.sumw{height:calc(var(--line)*2.5);display:flex;align-items:flex-end;padding-bottom:6px;break-inside:avoid}
+.sum{flex:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:calc(var(--line)*1.6);border-radius:14px;background:color-mix(in srgb,var(--muted) 16%,var(--paper));text-align:center}
 .sum>div{display:flex;align-items:baseline;justify-content:center;gap:8px}.sum b{font-family:var(--font-num);font-weight:700;font-size:44px;line-height:1}.sum b{color:var(--ink)}
 .sum small,.sum>span{font-size:13px;font-weight:600;color:var(--muted)}
 .tag{align-self:center;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:600;color:var(--muted);line-height:1.1;white-space:nowrap}
@@ -200,7 +201,6 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 <div class="sheet" id="sheet" role="region"><div class="sin" id="sin"></div></div>
 <button class="ovback" id="ovBack" type="button" hidden></button>
 <div class="dock">
-<div class="sum" id="sum"><div><small id="sumNL"></small><b class="a" id="sumA"></b></div><span id="sumL"></span><div><b class="b" id="sumB"></b><small id="sumEL"></small></div></div>
 <div class="chips" role="group" id="cbtns" hidden></div>
 <div class="ins">
 <form class="one fld a"><label for="nous" id="inNousL"></label><input id="nous" maxlength="2" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="0"></form>

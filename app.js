@@ -102,6 +102,9 @@ function renderSheet(s, w, pend) {
     rows.splice(Math.min(state.tisa.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(s.tisaPending(s[state.tisa.team]))}</div>`);
   }
   html += `<section class="live${wc(w)}">${hn(dz.n || hist.length)}${rows.join('')}`;
+  // the hundred's total: a grey box a little under the rounds (no pen line), in sheet ink
+  const tt = totals(state);
+  html += `<div class="sumw"><div class="sum" aria-label="${esc(s.total)}"><div><small>${esc(s.nous)}</small><b>${tt.nous}</b></div><span>${esc(s.total)}</span><div><b>${tt.eux}</b><small>${esc(s.eux)}</small></div></div></div>`;
   if (w) html += `<div class="win">${PEN}<b>${esc(s.wins(w))}</b></div>`; // pen line under the hundred, then who won
   html += '</section>';
   tgt = null; $('sin').innerHTML = html;
@@ -129,7 +132,6 @@ function render() {
   }));
   $('cbtns').hidden = !typing && !contract;
   $('save').textContent = s.save; $('save').disabled = !!w;
-  $('sumA').textContent = tot.nous; $('sumB').textContent = tot.eux; $('sumL').textContent = s.total; $('sumNL').textContent = s.nous; $('sumEL').textContent = s.eux;
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
   const pend = !w && state.tisa;
   const note = msg || (tie ? s.tie : '');
