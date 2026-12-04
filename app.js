@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
 let lang = saved?.lang || 'ar';
 // kreek setting: on by default at 26
+let dzTo = saved?.dzTo ?? 12; // wins needed to take the dozen (players may agree on another count)
 let kreekOn = saved?.kreekOn ?? true, kreekVal = saved?.kreekVal ?? 26;
 const kreek = () => (kreekOn ? kreekVal : 0);
 let state = saved?.state || newMatch(kreek());
@@ -26,7 +27,7 @@ if (!saved?.state) state = fresh();
 else if (saved.dbbOn3 === undefined) state = { ...state, dbb: false, c50: false }; // the switch to off also applies to the hundred in play
 let contract = null, typing = false, lastField = 'nous', msg = '', ov = false; // ov: overview (pinch) mode
 const t = () => STRINGS[lang];
-const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn3: dbbOn, c50On2: c50On, tisaAsked, centPts, centAsked }));
+const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn3: dbbOn, c50On2: c50On, tisaAsked, centPts, centAsked, dzTo }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
 
 // On save: if only one score is typed, fill the other from the contract's total.
@@ -137,9 +138,9 @@ function render() {
   const pend = !w && state.tisa;
   const note = msg || (tie ? s.tie : '');
   $('msg').innerHTML = note ? WARN : ''; $('msg').append(note);
-  const dzw = mode === 'dozen' && dozenWinner(dz);
+  const dzw = mode === 'dozen' && dozenWinner(dz, dzTo);
   $('ovBack').textContent = s.ovBack; $('sheet').setAttribute('aria-label', s.ovAria);
-  $('modeBtn').textContent = dzw ? s.dzWins(s[dzw]) : mode === 'dozen' ? s.modeDzT : s.modeCentT; $('modeBtn').classList.toggle('dw', !!dzw);
+  $('modeBtn').textContent = dzw ? s.dzWins(s[dzw]) : mode === 'dozen' ? s.modeDzT(dzTo) : s.modeCentT; $('modeBtn').classList.toggle('dw', !!dzw);
   $('dzA').hidden = $('dzB').hidden = mode !== 'dozen';
   $('dzA').textContent = dz.nous; $('dzB').textContent = dz.eux; $('modeBtn').setAttribute('aria-label', (mode === 'dozen' ? s.dzAria(dz.nous, dz.eux) + ' — ' : '') + s.modeQ);
   renderSheet(s, w, pend);
@@ -151,13 +152,14 @@ function render() {
   // finished hundred (المية mode, or the dozen is won): the sheet stays; the dock keeps only undo + start again
   document.querySelector('.app').classList.toggle('over', !!w && (mode !== 'dozen' || !!dzw));
   $('modeL').textContent = s.modeL; $('dzReset').textContent = s.dzReset; $('dzReset').hidden = mode !== 'dozen';
-  $('mode').replaceChildren(new Option(s.modeCent, 'cent', false, mode !== 'dozen'), new Option(s.modeDozen, 'dozen', false, mode === 'dozen'));
+  $('mode').replaceChildren(new Option(s.modeCent, 'cent', false, mode !== 'dozen'), new Option(s.modeDozen(dzTo), 'dozen', false, mode === 'dozen'));
   $('setT').textContent = s.settings; $('langL').textContent = s.language; $('setClose').textContent = s.close; $('setX').setAttribute('aria-label', s.close);
   $('pickT').textContent = s.tisaPick; $('pickCancel').textContent = s.cancel; $('dealCancel').textContent = s.cancel;
   $('askT').textContent = s.askContract; $('askSuit').innerHTML = QUAD + esc(s.tribes) + '<small>16</small>'; $('askSan').innerHTML = SANT + esc(s.santou) + '<small>26</small>'; $('askCancel').textContent = s.cancel;
   $('pickNous').innerHTML = esc(s.nous) + `<small>${tot.nous}</small>`; $('pickEux').innerHTML = esc(s.eux) + `<small>${tot.eux}</small>`;
   $('kreekL').textContent = s.kreek; $('kreekOn').checked = kreekOn; $('kreekVal').value = kreekVal; $('kreekVal').hidden = !kreekOn; // value field only when kreek is on
   $('tisaTypeL').textContent = s.tisaTypeL; $('tisaRow').hidden = mode !== 'dozen';
+  $('dzToL').textContent = s.dzToL; $('dzTo').value = dzTo; $('dzToRow').hidden = mode !== 'dozen';
   $('tisaType').replaceChildren(new Option(s.p2m2, 'p2m2', false, tisaType === 'p2m2'), new Option(s.p7, 'p7', false, tisaType === 'p7'));
   $('tisaCont').checked = mode === 'dozen' ? tisaCont : centPts;
   $('dbbL').textContent = s.dbb; $('dbbH').textContent = s.dbbH; $('dbbOn').checked = dbbOn;
@@ -251,7 +253,7 @@ $('undo').onclick = () => {
 $('newm').onclick = (e) => {
   // dozen: a finished hundred goes to the winner's tally, one tap
   const w = winner(state);
-  if (mode === 'dozen' && w && !dozenWinner(dz)) return advance();
+  if (mode === 'dozen' && w && !dozenWinner(dz, dzTo)) return advance();
   // finished: start at once; mid-game: confirm in a centred dialog
   if (w || !state.rounds.length) { state = w ? after(w) : fresh(); return render(); }
   const s = t();
@@ -264,7 +266,7 @@ $('newm').onclick = (e) => {
 // dozen: credit the finished hundred and start the next one
 function advance() {
   const w = winner(state), ts = state.tisa;
-  if (dozenWinner(dz)) return render();
+  if (dozenWinner(dz, dzTo)) return render();
   if (ts && w !== ts.team && ts.type === 'p7') return askP7(ts.team); // scorer chooses +6/+0 or +7/+1
   prev = { state, dz };
   dz = hundredDone(ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team)) : recordWin(dz, w), state, w);
@@ -377,6 +379,7 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('click',
 // kreek change applies to the current match too
 const setKreek = () => { state = { ...state, kreek: kreek(), dbb: dbbFlag(), c50: c50On && black() }; render(); };
 $('kreekOn').onchange = (e) => { kreekOn = e.target.checked; setKreek(); };
+$('dzTo').onchange = (e) => { const v = Number(e.target.value); if (Number.isInteger(v) && v > 0 && v < 100) dzTo = v; render(); };
 $('kreekVal').onchange = (e) => { const v = Number(e.target.value); if (Number.isInteger(v) && v >= 0 && v < 100) kreekVal = v; setKreek(); };
 
 // Two-choice question in the centred dialog.
@@ -391,7 +394,7 @@ function choose(title, note, yes, no, onYes, onNo) {
 // header mode button: choose المية or الدزينة (same questions as in settings)
 $('modeBtn').onclick = () => {
   const s = t(), go = (m) => () => { if (m !== mode) { $('mode').value = m; $('mode').onchange({ target: { value: m } }); } };
-  choose(s.modeQ, '', s.modeDozen, s.modeCent, go('dozen'), go('cent'));
+  choose(s.modeQ, '', s.modeDozen(dzTo), s.modeCent, go('dozen'), go('cent'));
 };
 $('mode').onchange = (e) => {
   mode = e.target.value; prev = null; $('set').close();
@@ -419,7 +422,7 @@ function intro(step) {
   const s = t(), d = $('intro');
   $('introNote').textContent = s.introNote;
   if (step === 1) {
-    $('introT').textContent = s.modeQ; $('introA').textContent = s.modeDozen; $('introB').textContent = s.modeCent;
+    $('introT').textContent = s.modeQ; $('introA').textContent = s.modeDozen(dzTo); $('introB').textContent = s.modeCent;
     $('introA').onclick = () => { mode = 'dozen'; intro(2); };
     $('introB').onclick = () => { mode = 'cent'; intro(2); };
   } else {

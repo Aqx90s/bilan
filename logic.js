@@ -136,7 +136,7 @@ export function tisaDelta(type, makerWon, choice = 'a') {
   return makerWon ? { maker: 3, other: -2 } : { maker: 2, other: -1 };
 }
 export const applyDelta = (dz, maker, d) => ({ ...dz, [maker]: dz[maker] + d.maker, [other(maker)]: dz[other(maker)] + d.other });
-export const dozenWinner = (dz) => (dz.nous >= DOZEN ? 'nous' : dz.eux >= DOZEN ? 'eux' : null);
+export const dozenWinner = (dz, to = DOZEN) => (dz.nous >= to ? 'nous' : dz.eux >= to ? 'eux' : null);
 
 // Undo: clears an ended hundred first, then a تيسة marked after the last round, else the last round.
 export function undo(state) {
