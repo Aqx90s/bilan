@@ -1,4 +1,4 @@
-const C = 'belote-v47';
+const C = 'belote-v48';
 const FILES = ['./', 'index.html', 'app.js', 'logic.js', 'strings.js', 'manifest.webmanifest', 'brand/tokens.css', 'brand/compass.js', 'brand/favicon.svg', 'brand/favicon-32.png', 'brand/icon-192.png', 'brand/icon-512.png', 'brand/icon-maskable-512.png', 'brand/mark-light.svg', 'brand/mark-dark.svg', 'brand/fonts/Marhey-Arabic-VF.woff2', 'brand/fonts/Marhey-Latin-VF.woff2', 'brand/fonts/Alexandria-Arabic-VF.woff2', 'brand/fonts/Alexandria-Latin-VF.woff2', 'brand/fonts/Mali-Bold.woff2'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

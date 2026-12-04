@@ -158,7 +158,8 @@ function render() {
 }
 
 for (const id of ['nous', 'eux']) {
-  $(id).addEventListener('input', () => { msg = ''; $('msg').textContent = ''; });
+  // a round is at most two digits (some keyboards ignore maxlength, so trim here too)
+  $(id).addEventListener('input', () => { const el = $(id), v = el.value.replace(/\D/g, '').slice(0, 2); if (el.value !== v) el.value = v; msg = ''; $('msg').textContent = ''; });
   // keyboard Done = add the round (asks the contract when needed)
   // each field sits in its own <form> so Android shows Done (not Next); Done submits it
   $(id).form.addEventListener('submit', (e) => { e.preventDefault(); $(id).blur(); save(contract); });
