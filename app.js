@@ -318,7 +318,8 @@ $('lang').onchange = (e) => { lang = e.target.value; render(); };
 const SEATS = ['bottom', 'right', 'top', 'left'];
 const SEAT_TEAM = ['nous', 'eux', 'nous', 'eux'];
 const hundredDone = (d, st, w) => ({ ...d, n: (d.n || 0) + 1, hist: [...(d.hist || []), { rounds: st.rounds, kreek: st.kreek, dbb: st.dbb, c50: st.c50, ended: st.ended, tisa: st.tisa, winner: w, tally: { nous: d.nous, eux: d.eux } }] }); // hundreds played in this dozen (the title shows the next number)
-const after = (w) => ({ ...fresh(), after: w, deal: curSeat() }); // the deal keeps passing right; tap the compass to change it
+// after a hundred the deal passes right, skipping a player of the losing team; tap the compass to change it
+const after = (w) => { const c = curSeat(); return { ...fresh(), after: w, deal: c == null ? null : SEAT_TEAM[c] === w ? c : (c + 1) % 4 }; };
 const curSeat = () => (state.deal != null ? (((state.deal + state.rounds.length) % 4) + 4) % 4 : null);
 function renderDeal(s, w) {
   const cur = curSeat(), btn = $('dealBtn'), key = cur == null ? '' : SEATS[cur];
