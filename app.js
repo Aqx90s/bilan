@@ -51,6 +51,8 @@ const isSuit = (c) => c === 'suit' || SUITS.includes(c);
 // the ruled sheet: one row per round with the RUNNING totals; the last row of the current hundred is the big one.
 // Dozen: finished hundreds stay above (dz.hist), each closed by a pen line and the dozen score after it.
 const PEN = '<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M196 8 Q100 10 4 4"/></svg>';
+// newest column = the far end of the sheet (RTL: scrollLeft runs 0 → negative)
+const toEnd = () => { $('sheet').scrollLeft = -$('sheet').scrollWidth; };
 function renderSheet(s, w, pend) {
   const tag = (r) => {
     if (r.capot) return `<div class="tag"><span class="kb">${esc(s.capotTag)}</span></div>`;
@@ -78,12 +80,13 @@ function renderSheet(s, w, pend) {
   if (pend) {
     rows.splice(Math.min(state.tisa.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(s.tisaPending(s[state.tisa.team]))}</div>`);
   }
-  html += rows.join('');
+  html += `<section class="live">${rows.join('')}`;
   if (!n && !pend) html += hist.length ? `<div class="note">${esc(s.nextHundred((dz.n || hist.length) + 1))}</div>` : `<div class="empty"><img class="mk-l" src="brand/mark-light.svg" alt=""><img class="mk-d" src="brand/mark-dark.svg" alt=""><b>${esc(s.emptyT)}</b><span>${esc(s.emptyP)}</span></div>`;
   if (w) html += `<div class="win"><b>${esc(s.wins(w))}</b>${PEN}</div>`;
+  html += '</section>';
   $('sin').innerHTML = html;
   $('sin').querySelectorAll('.r.tap').forEach((el) => { el.onclick = () => askCapot(Number(el.dataset.i)); el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); askCapot(Number(el.dataset.i)); } }; });
-  if (!ov) requestAnimationFrame(() => { $('sheet').scrollTop = $('sheet').scrollHeight; });
+  if (!ov) requestAnimationFrame(toEnd);
 }
 
 function render() {
@@ -404,8 +407,7 @@ function setOv(on) {
   if (on) document.activeElement?.blur();
   app.style.setProperty('--dh', on ? '0px' : h + 'px');
   if (!on) setTimeout(() => !ov && app.style.removeProperty('--dh'), 320);
-  $('sheet').scrollTop = on ? 0 : $('sheet').scrollHeight;
-  if (!on) requestAnimationFrame(() => { $('sheet').scrollTop = $('sheet').scrollHeight; });
+  if (on) $('sheet').scrollLeft = 0; else { requestAnimationFrame(toEnd); setTimeout(() => !ov && toEnd(), 320); }
 }
 {
   const sh = $('sheet'), dist = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
@@ -421,6 +423,7 @@ function setOv(on) {
   for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault()); // iOS pinch-zoom
 }
 
+new ResizeObserver(() => { if (!ov) toEnd(); }).observe($('sheet'));
 render();
 if (!mode) intro(1);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

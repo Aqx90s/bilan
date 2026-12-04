@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#121A2E" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="brand/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="brand/icon-192.png">
 <title>بلان</title>
 <link rel="stylesheet" href="brand/tokens.css">
@@ -21,11 +22,12 @@
 html,body{height:100%}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,select{-webkit-user-select:text;user-select:text}
-body{font-family:"Readex Pro",system-ui,sans-serif;background:var(--paper);color:var(--text);overflow:hidden}
+body{font-family:var(--font-ui);background:var(--paper);color:var(--text);overflow:hidden}
 ::selection{background:var(--gold);color:var(--on-gold)}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button{font:inherit;font-family:var(--font-display);color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.4;cursor:default}
 input,select{font:inherit;color:inherit}
+.hdr .t b,.win b,.empty b,.dt{font-family:var(--font-display)}.deal span,.tag,.kb,.big small,#kbOpts small,.seats4 small{font-family:var(--font-ui)}.big small{font-family:var(--font-num)}
 [hidden]{display:none!important}
 :focus-visible{outline:2.5px solid var(--ink);outline-offset:2px;border-radius:10px}
 .app{height:100dvh;max-width:480px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) var(--dh,auto);transition:grid-template-rows .28s var(--ease-out);position:relative;--bg:var(--line)}
@@ -37,18 +39,18 @@ svg.i{width:20px;height:20px;flex:none}
 .hdr .sp{flex:1}
 .deal,.mode{width:128px;height:58px;flex:none}.mode{border-radius:14px;border:1.5px solid var(--edge);background:var(--card);padding:0 10px;text-align:center}
 .deal{display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 9px 3px 3px;border-radius:14px;border:1.5px solid var(--edge);background:var(--card);text-align:start}
-.deal span{font-size:12px;line-height:1.25;color:var(--muted)}.deal span b{display:block;font-size:14px;color:var(--text);font-weight:600}
+.deal span{font-size:12px;line-height:1.25;color:var(--muted)}.deal span b{display:block;font-size:14px;white-space:nowrap;color:var(--text);font-weight:600}
 .compass .ind{transition:transform .34s var(--ease-out),opacity .34s var(--ease-out)}
 .hdr .t{line-height:1.2;min-width:0}.hdr .t b{display:block;font-size:17px;font-weight:600}.hdr .t span{font-size:13px;color:var(--muted);white-space:nowrap}.hdr .t span.dw{color:var(--ink);font-weight:600}
-.tally{font-family:Kalam;font-weight:700;font-size:28px;justify-content:center;color:var(--ink);display:flex;gap:.3em;align-items:baseline}
+.tally{font-family:var(--font-num);font-weight:700;font-size:28px;justify-content:center;color:var(--ink);display:flex;gap:.3em;align-items:baseline}
 .tally i{font-style:normal;color:var(--ink-soft)}.tally .ta{color:var(--tA)}.tally .tb{color:var(--tB-deep)}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
 .cols{display:grid;grid-template-columns:1fr minmax(44px,auto) 1fr;align-items:center;margin:0 16px;padding:2px 0 6px;border-bottom:1.5px solid var(--edge);font-size:15px;font-weight:600;text-align:center}
 /* sheet */
-.sheet{position:relative;overflow:auto;padding:0 16px 8px;touch-action:pan-y;background-image:linear-gradient(to bottom,transparent calc(var(--bg) - 1.5px),var(--rule) calc(var(--bg) - 1.5px));background-size:100% var(--bg);background-attachment:local;scrollbar-width:none;overscroll-behavior:contain}
+.sheet{position:relative;overflow-x:auto;overflow-y:hidden;padding:0 0 8px;touch-action:pan-x;background-image:linear-gradient(to bottom,transparent calc(var(--bg) - 1.5px),var(--rule) calc(var(--bg) - 1.5px));background-size:100% var(--bg);background-attachment:local;scrollbar-width:none;overscroll-behavior:contain}
 .sheet::-webkit-scrollbar{display:none}
 .r{display:grid;grid-template-columns:1fr 44px 1fr;height:var(--line);align-items:end;text-align:center}
-.n{font-family:Kalam;font-weight:700;font-size:30px;line-height:1;padding-bottom:6px;color:var(--ink-soft)}
+.n{font-family:var(--font-num);font-weight:700;font-size:30px;line-height:1;padding-bottom:6px;color:var(--ink-soft)}
 .r.cur{height:calc(var(--line)*3)}.r.cur .n{font-size:clamp(64px,25vw,96px);color:var(--ink);padding-bottom:4px;white-space:nowrap}
 .tag{align-self:center;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:600;color:var(--muted);line-height:1.1;white-space:nowrap}
 .tag svg{width:16px;height:16px}
@@ -68,11 +70,15 @@ svg.i{width:20px;height:20px;flex:none}
 .empty img{width:120px;border-radius:18px}
 .empty b{font-size:19px}.empty span{font-size:15px;color:var(--muted);max-width:28ch}
 /* past hundreds (dozen) */
-.sin{min-height:100%;overflow:hidden}.app.ov .sin{zoom:.5}
+/* hundreds fill a column top to bottom; when it is full a pen line is drawn and the next hundreds go in the next column (RTL: first on the right).
+   Entry mode: column = full sheet width, swipe sideways. Overview: zoom .5 and two columns side by side, like the paper. */
+.sin{height:100%;column-count:1;column-fill:auto;column-gap:24px;column-rule:2.5px solid var(--ink)}
+.sin>section,.r{break-inside:avoid}.sin>section{padding-inline:16px}
+.app.ov .sin{zoom:.5;column-count:2;column-rule-width:5px}
 .past .r.past .n{font-size:26px;color:var(--ink-soft)}
 .hsep{position:relative;height:calc(var(--line)*2);display:flex;align-items:flex-end;justify-content:center}
 .hsep svg{position:absolute;top:-6px;inset-inline:0;width:100%;height:12px}.hsep path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.hsep .sc{font-family:Kalam;font-weight:700;font-size:24px;line-height:1;padding-bottom:7px;color:var(--ink-soft);display:flex;gap:.5em;align-items:baseline}
+.hsep .sc{font-family:var(--font-num);font-weight:700;font-size:24px;line-height:1;padding-bottom:7px;color:var(--ink-soft);display:flex;gap:.5em;align-items:baseline}
 .hsep .sc i{font-style:normal}.hsep .sc .wn{color:var(--ink);font-size:28px}
 .ovback{position:absolute;inset-inline:0;margin:0 auto;width:max-content;bottom:calc(env(safe-area-inset-bottom) + 18px);height:44px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:600;box-shadow:var(--shadow-pop);animation:fade .28s var(--ease-out)}
 .dock{transition:transform .28s var(--ease-out),opacity .28s var(--ease-out)}
@@ -92,7 +98,7 @@ svg.i{width:20px;height:20px;flex:none}
 .fld.a label,.fld.b label,.fld.a input,.fld.b input{color:var(--tc)}.fld.a input::placeholder,.fld.b input::placeholder{color:var(--tc)}
 .fld:focus-within{border-color:var(--tc,var(--ink))}
 .fld label{position:absolute;top:6px;inset-inline-start:10px;font-size:13px;font-weight:600;color:var(--muted)}
-.fld input{width:100%;height:100%;border:0;background:none;text-align:center;font-family:Kalam;font-weight:700;font-size:34px;color:var(--ink);outline:0;padding:8px 0 0;border-radius:14px}
+.fld input{width:100%;height:100%;border:0;background:none;text-align:center;font-family:var(--font-num);font-weight:700;font-size:34px;color:var(--ink);outline:0;padding:8px 0 0;border-radius:14px}
 .fld input::placeholder{color:var(--ink-soft);opacity:.5}
 .msg{font-size:14px;color:var(--muted);min-height:20px;line-height:1.4;display:flex;gap:6px;align-items:flex-start}
 .msg:empty{display:none}
@@ -122,11 +128,11 @@ dialog button.big,dialog button.on{flex-direction:column}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .two>button,#ptsB>button,#kbOpts>button,#kbTeams>button{margin-top:0}
 .big{min-height:96px!important;font-size:20px!important;font-weight:700!important;line-height:1.2}
-.big small{font-family:Kalam;font-size:22px;color:var(--ink-soft);font-weight:700;line-height:1}
+.big small{font-family:var(--font-num);font-size:22px;color:var(--ink-soft);font-weight:700;line-height:1}
 .big svg.qd{width:34px;height:44px;--q-bg:#fff;--q-edge:var(--edge);--q-blk:#10201A;--q-red:#C62A2A}
 dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,var(--card))}
 #kbTeams,#ptsB,#kbOpts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-#kbOpts button{min-height:80px;font-weight:700;flex-direction:column;gap:2px}#kbOpts button b{font-family:Kalam;font-size:26px;color:var(--ink);font-weight:700}#kbOpts small{font-size:13px;color:var(--muted);font-weight:600}
+#kbOpts button{min-height:80px;font-weight:700;flex-direction:column;gap:2px}#kbOpts button b{font-family:var(--font-num);font-size:26px;color:var(--ink);font-weight:700}#kbOpts small{font-size:13px;color:var(--muted);font-weight:600}
 #kbT2{font-size:15px;font-weight:600;margin-top:18px!important}
 #ptsB button{font-size:15px;min-height:64px}
 .stamp{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:2px solid var(--red);color:var(--red);font-weight:700;font-size:13px;transform:rotate(-6deg);flex:none}
@@ -134,7 +140,7 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 .intro-art{display:flex;justify-content:center;margin:-4px 0 8px}.intro-art img{width:80px}
 #intro .dt,#intro p{text-align:center}
 #introK label{font-size:14px;color:var(--muted);display:block;margin-top:14px}
-#introK input,#set input[type=tel]{width:100%;height:56px;margin-top:8px;border:1.5px solid var(--edge);border-radius:14px;background:var(--field);font-family:Kalam;font-weight:700;font-size:28px;text-align:center;color:var(--ink);outline:0}
+#introK input,#set input[type=tel]{width:100%;height:56px;margin-top:8px;border:1.5px solid var(--edge);border-radius:14px;background:var(--field);font-family:var(--font-num);font-weight:700;font-size:28px;text-align:center;color:var(--ink);outline:0}
 #introK input:focus,#set input[type=tel]:focus{border-color:var(--ink)}
 /* dealer dialogs */
 .seats4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
