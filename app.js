@@ -15,12 +15,11 @@ let tisaType = saved?.tisaType ?? 'p2m2', tisaCont = saved?.tisaCont ?? true;
 // hundred: after a tisa, add its points only (true) or end the hundred (false); asked on the first tisa
 let centPts = saved?.centPts ?? true, centAsked = saved?.centAsked ?? false;
 let tisaAsked = saved?.tisaAsked ?? false; // dozen: ask the tisa rules on the first tisa
-// DBB and the 50 rule: on by default, only apply with no kreek (السوداء)
+// 2PP and the 50 rule: on by default; the 50 rule only applies with no kreek (السوداء)
 // dbbOn2: the old default was off, start everyone on the new default
 let dbbOn = saved?.dbbOn2 ?? true, c50On = saved?.c50On ?? true;
 const black = () => kreek() === 0;
-// DBB: always possible in the dozen; in the hundred only without kreek
-const dbbFlag = () => dbbOn && (mode === 'dozen' || black());
+const dbbFlag = () => dbbOn; // 2PP: the players decide (also in the dozen, also with kreek)
 const fresh = () => newMatch(kreek(), dbbFlag(), c50On && black());
 let prev = null; // last finished hundred in the dozen, for undo
 if (!saved?.state) state = fresh();
@@ -150,9 +149,15 @@ function render() {
   $('kreekL').textContent = s.kreek; $('kreekOn').checked = kreekOn; $('kreekVal').value = kreekVal; $('kreekVal').hidden = !kreekOn; // value field only when kreek is on
   $('tisaTypeL').textContent = s.tisaTypeL; $('tisaRow').hidden = mode !== 'dozen';
   $('tisaType').replaceChildren(new Option(s.p2m2, 'p2m2', false, tisaType === 'p2m2'), new Option(s.p7, 'p7', false, tisaType === 'p7'));
-  $('tisaContL').textContent = mode === 'dozen' ? s.tisaContDozen : s.tisaContCent; $('tisaCont').checked = mode === 'dozen' ? tisaCont : centPts;
-  $('dbbL').textContent = s.dbb + s.dbbNote2; $('dbbOn').checked = dbbOn;
-  $('c50L').textContent = s.c50 + s.dbbNote; $('c50On').checked = c50On;
+  $('tisaCont').checked = mode === 'dozen' ? tisaCont : centPts;
+  $('dbbL').textContent = s.dbb; $('dbbH').textContent = s.dbbH; $('dbbOn').checked = dbbOn;
+  $('c50L').textContent = s.c50; $('c50H').textContent = s.c50H; $('c50On').checked = c50On;
+  $('tisaContL').textContent = s.tisaContS; $('tisaContH').textContent = mode === 'dozen' ? s.tisaContDozen : s.tisaContCent; $('tisaTypeH').textContent = s.tisaTypeH;
+  $('gameSetT').textContent = s.gameSet; $('appSetT').textContent = s.appSet; $('themeL').textContent = s.themeL; $('palL').textContent = s.palL;
+  document.querySelectorAll('#set .hq').forEach((b) => b.setAttribute('aria-label', s.helpA));
+  const look = JSON.parse(localStorage.getItem('belote-look') || '{}');
+  $('theme').replaceChildren(...[['auto', s.thAuto], ['day', s.thDay], ['night', s.thNight]].map(([v, l]) => new Option(l, v, false, (look.theme || 'auto') === v)));
+  $('pal').replaceChildren(...[['p2', s.palP2], ['p1', s.palP1]].map(([v, l]) => new Option(l, v, false, (look.pal || 'p2') === v)));
   $('lang').replaceChildren(...Object.entries(STRINGS).map(([k, v]) => new Option(v.name, k, false, k === lang)));
   persist();
 }
@@ -313,7 +318,7 @@ $('lang').onchange = (e) => { lang = e.target.value; render(); };
 const SEATS = ['bottom', 'right', 'top', 'left'];
 const SEAT_TEAM = ['nous', 'eux', 'nous', 'eux'];
 const hundredDone = (d, st, w) => ({ ...d, n: (d.n || 0) + 1, hist: [...(d.hist || []), { rounds: st.rounds, kreek: st.kreek, dbb: st.dbb, c50: st.c50, ended: st.ended, tisa: st.tisa, winner: w, tally: { nous: d.nous, eux: d.eux } }] }); // hundreds played in this dozen (the title shows the next number)
-const after = (w) => ({ ...fresh(), after: w });
+const after = (w) => ({ ...fresh(), after: w, deal: curSeat() }); // the deal keeps passing right; tap the compass to change it
 const curSeat = () => (state.deal != null ? (((state.deal + state.rounds.length) % 4) + 4) % 4 : null);
 function renderDeal(s, w) {
   const cur = curSeat(), btn = $('dealBtn'), key = cur == null ? '' : SEATS[cur];
@@ -381,6 +386,9 @@ $('mode').onchange = (e) => {
 };
 $('tisaType').onchange = (e) => { tisaType = e.target.value; render(); };
 $('tisaCont').onchange = (e) => { if (mode === 'dozen') tisaCont = e.target.checked; else centPts = e.target.checked; render(); };
+// settings: ? shows the short explanation under the name; look = theme + palette (read by applyLook in index.html)
+document.querySelectorAll('#set .hq').forEach((b) => { b.onclick = (e) => { e.preventDefault(); const h = b.nextElementSibling; h.hidden = !h.hidden; }; });
+for (const k of ['theme', 'pal']) $(k).onchange = (e) => { const L = JSON.parse(localStorage.getItem('belote-look') || '{}'); L[k] = e.target.value; localStorage.setItem('belote-look', JSON.stringify(L)); applyLook(); };
 $('dbbOn').onchange = (e) => { dbbOn = e.target.checked; setKreek(); };
 $('c50On').onchange = (e) => { c50On = e.target.checked; setKreek(); };
 $('dzReset').onclick = () => { dz = newDozen(); $('set').close(); render(); };

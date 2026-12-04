@@ -14,7 +14,9 @@
 <link rel="stylesheet" href="brand/tokens.css">
 <script>
 // night theme follows the system, live
-(() => { const mq = matchMedia('(prefers-color-scheme: dark)'), ap = () => { if (mq.matches) document.documentElement.dataset.theme = 'night'; else delete document.documentElement.dataset.theme; }; ap(); mq.addEventListener('change', ap); })();
+// the player can force day / night and pick the palette (key belote-look); auto = follow the device
+window.applyLook = () => { const h = document.documentElement, L = JSON.parse(localStorage.getItem('belote-look') || '{}'), mq = matchMedia('(prefers-color-scheme: dark)'); if (L.theme === 'night' || (L.theme !== 'day' && mq.matches)) h.dataset.theme = 'night'; else delete h.dataset.theme; if (L.pal === 'p1') h.dataset.pal = 'p1'; else delete h.dataset.pal; };
+applyLook(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyLook);
 </script>
 <script src="brand/compass.js"></script>
 <style>
@@ -160,6 +162,9 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 #set input[type=checkbox]::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:inset-inline-start .2s var(--ease-out)}
 #set input[type=checkbox]:checked{background:var(--gold)}#set input[type=checkbox]:checked::after{inset-inline-start:23px}
 #set .rw small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}
+#set .sh{display:block;margin:18px 2px 0;font-size:13px;font-weight:600;color:var(--muted)}
+#set .hl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#set .hh{flex-basis:100%;margin-top:4px}
+#set .hq{width:26px;height:26px;min-height:0;margin:0;padding:0;border-radius:50%;border:1.5px solid var(--edge);background:var(--card);color:var(--muted);font-family:var(--font-ui);font-size:13px;font-weight:700;flex:none}
 @media (prefers-reduced-motion:reduce){#set input[type=checkbox],#set input[type=checkbox]::after{transition:none}}
 </style>
 </head>
@@ -209,14 +214,18 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 <dialog id="dealD"><b id="dealT" class="dt"></b><p id="dealP"></p><div id="dealSeats" class="seats4"></div><button id="dealCancel" class="ghost"></button></dialog>
 <dialog id="intro"><div class="intro-art"><img class="mk-l" src="brand/mark-light.svg" alt=""><img class="mk-d" src="brand/mark-dark.svg" alt=""></div><b id="introT" class="dt"></b><div class="two"><button id="introA"></button><button id="introB"></button></div><div id="introK" hidden><label for="introVal" id="introValL"></label><form class="one" id="introF"><input id="introVal" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off"></form><button id="introGo" class="primary"></button></div><p id="introNote"></p></dialog>
 <dialog id="set"><b id="setT" class="dt"></b>
+<b class="sh" id="gameSetT"></b>
 <div class="rw"><label id="modeL" for="mode"></label><select id="mode"></select></div>
 <button id="dzReset"></button>
-<div class="rw"><label id="langL" for="lang"></label><select id="lang"></select></div>
 <label class="rw"><span id="kreekL"></span><span class="ctl"><input type="checkbox" id="kreekOn"><input id="kreekVal" type="tel" inputmode="numeric"></span></label>
-<div class="rw" id="tisaRow"><label id="tisaTypeL" for="tisaType"></label><select id="tisaType"></select></div>
-<label class="rw"><span id="tisaContL"></span><input type="checkbox" id="tisaCont"></label>
-<label class="rw"><span id="dbbL"></span><input type="checkbox" id="dbbOn"></label>
-<label class="rw"><span id="c50L"></span><input type="checkbox" id="c50On"></label>
+<div class="rw" id="tisaRow"><span class="hl"><label id="tisaTypeL" for="tisaType"></label><button type="button" class="hq">?</button><small class="hh" id="tisaTypeH" hidden></small></span><select id="tisaType"></select></div>
+<label class="rw"><span class="hl"><span id="tisaContL"></span><button type="button" class="hq">?</button><small class="hh" id="tisaContH" hidden></small></span><input type="checkbox" id="tisaCont"></label>
+<label class="rw"><span class="hl"><span id="dbbL" dir="ltr"></span><button type="button" class="hq">?</button><small class="hh" id="dbbH" hidden></small></span><input type="checkbox" id="dbbOn"></label>
+<label class="rw"><span class="hl"><span id="c50L"></span><button type="button" class="hq">?</button><small class="hh" id="c50H" hidden></small></span><input type="checkbox" id="c50On"></label>
+<b class="sh" id="appSetT"></b>
+<div class="rw"><label id="themeL" for="theme"></label><select id="theme"></select></div>
+<div class="rw"><label id="palL" for="pal"></label><select id="pal"></select></div>
+<div class="rw"><label id="langL" for="lang"></label><select id="lang"></select></div>
 <button id="setClose" class="primary" style="margin-top:16px"></button></dialog>
 <script type="module" src="app.js"></script>
 </body>
