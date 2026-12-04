@@ -191,6 +191,7 @@ function askCapot(i) {
   $('cf').showModal();
 }
 function save(c) {
+  if (!c && [$('nous').value, $('eux').value].sort().join() === ',16') c = 'suit'; // a lone 16 is always القبائل: no question, the other side gets 0
   const f = winner(state) ? 'ok' : fillEmpty(c);
   if (f === 'ask') return $('ask').showModal();
   if (f === 'bad') { msg = c ? t().sumMsg(num($($('nous').value === '' ? 'eux' : 'nous')), validSums(c, false)) : t().fillBoth; return render(); }
