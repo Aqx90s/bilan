@@ -128,10 +128,10 @@ function render() {
     b.setAttribute('aria-pressed', c === contract);
     b.innerHTML = c === 'suit' ? QUAD + esc(s.tribes) : SANT + esc(s.santou);
     b.onpointerdown = (e) => e.preventDefault(); // keep the field focused (keyboard stays open)
-    b.onclick = () => { contract = contract === c ? null : c; render(); };
+    b.onclick = () => { if ($('nous').value === '' && $('eux').value === '') { contract = contract === c ? null : c; return render(); } document.activeElement.blur(); save(c); }; // with a score typed, the pick saves at once
     return b;
   }));
-  $('cbtns').hidden = !typing && !contract;
+  $('cbtns').hidden = !typing;
   $('save').textContent = s.save; $('save').disabled = !!w;
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
   const pend = !w && state.tisa;
