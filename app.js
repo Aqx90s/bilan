@@ -43,7 +43,7 @@ function fillEmpty(c) {
 }
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const QUAD = '<svg class="qd" aria-hidden="true"><use href="#s-quad"/></svg>';
+const QUAD = '<svg class="qd" aria-hidden="true"><use href="#s-quad"/></svg>', SANT = QUAD.replace('s-quad', 's-santou'); // contract cards from brand/app-ui.html
 const COI = '<svg class="ci x2" aria-hidden="true"><use href="#s-coinche"/></svg>';
 const WARN = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>';
 const isSuit = (c) => c === 'suit' || SUITS.includes(c);
@@ -68,7 +68,7 @@ function fitOv() {
 function renderSheet(s, w, pend) {
   const tag = (r) => {
     if (r.capot) return `<div class="tag"><span class="kb">${esc(s.capotTag)}</span></div>`;
-    const inner = (r.contract ? (isSuit(r.contract) ? QUAD.replace('aria-hidden="true"', `aria-label="${esc(s.tribes)}"`) : `<span>${esc(s.santou.replace(/ \/ /, '/'))}</span>`) : '') + (r.coinche ? COI : '');
+    const inner = (r.contract ? (isSuit(r.contract) ? QUAD.replace('aria-hidden="true"', `aria-label="${esc(s.tribes)}"`) : SANT.replace('aria-hidden="true"', `aria-label="${esc(s.santou)}"`)) : '') + (r.coinche ? COI : '');
     return inner ? `<div class="tag">${inner}</div>` : '<div></div>';
   };
   // rows of one hundred `st`; live = the current one (big last row, tap for capot)
@@ -120,9 +120,9 @@ function render() {
   $('cbtns').replaceChildren(...CONTRACTS.map((c) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'chip' + (c === 'suit' ? ' q' : '');
+    b.className = 'chip q';
     b.setAttribute('aria-pressed', c === contract);
-    b.innerHTML = c === 'suit' ? QUAD + esc(s.tribes) : esc(s.santou);
+    b.innerHTML = c === 'suit' ? QUAD + esc(s.tribes) : SANT + esc(s.santou);
     b.onclick = () => { contract = contract === c ? null : c; render(); }; // tap again = no contract
     return b;
   }));
@@ -147,7 +147,7 @@ function render() {
   $('mode').replaceChildren(new Option(s.modeCent, 'cent', false, mode !== 'dozen'), new Option(s.modeDozen, 'dozen', false, mode === 'dozen'));
   $('setT').textContent = s.settings; $('langL').textContent = s.language; $('setClose').textContent = s.close; $('setX').setAttribute('aria-label', s.close);
   $('pickT').textContent = s.tisaPick; $('pickCancel').textContent = s.cancel; $('dealCancel').textContent = s.cancel;
-  $('askT').textContent = s.askContract; $('askSuit').innerHTML = QUAD + esc(s.tribes) + '<small>16</small>'; $('askSan').innerHTML = esc(s.santou) + '<small>26</small>'; $('askCancel').textContent = s.cancel;
+  $('askT').textContent = s.askContract; $('askSuit').innerHTML = QUAD + esc(s.tribes) + '<small>16</small>'; $('askSan').innerHTML = SANT + esc(s.santou) + '<small>26</small>'; $('askCancel').textContent = s.cancel;
   $('pickNous').innerHTML = esc(s.nous) + `<small>${tot.nous}</small>`; $('pickEux').innerHTML = esc(s.eux) + `<small>${tot.eux}</small>`;
   $('kreekL').textContent = s.kreek; $('kreekOn').checked = kreekOn; $('kreekVal').value = kreekVal; $('kreekVal').hidden = !kreekOn; // value field only when kreek is on
   $('tisaTypeL').textContent = s.tisaTypeL; $('tisaRow').hidden = mode !== 'dozen';
