@@ -120,16 +120,18 @@ function render() {
   const tot = totals(state), w = winner(state);
   $('lblNous').textContent = $('inNousL').textContent = s.nous;
   $('lblEux').textContent = $('inEuxL').textContent = s.eux;
-  // while typing: common scores as suggestions; a tap writes it in the field being typed
-  $('cbtns').setAttribute('aria-label', s.sugg);
-  $('cbtns').replaceChildren(Object.assign(document.createElement('span'), { className: 'sl', textContent: s.sugg }), ...[16, 26, 32, 52].map((v) => {
+  // contract chips: shown only while a score is being typed (or one is picked); a pick applies to this round only
+  $('cbtns').setAttribute('aria-label', s.contract);
+  $('cbtns').replaceChildren(...CONTRACTS.map((c) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip'; b.textContent = v;
+    b.type = 'button'; b.className = 'chip q';
+    b.setAttribute('aria-pressed', c === contract);
+    b.innerHTML = c === 'suit' ? QUAD + esc(s.tribes) : SANT + esc(s.santou);
     b.onpointerdown = (e) => e.preventDefault(); // keep the field focused (keyboard stays open)
-    b.onclick = () => { const f = $(lastField); f.value = v; f.dispatchEvent(new Event('input')); f.focus(); };
+    b.onclick = () => { contract = contract === c ? null : c; render(); };
     return b;
   }));
-  $('cbtns').hidden = !typing;
+  $('cbtns').hidden = !typing && !contract;
   $('save').textContent = s.save; $('save').disabled = !!w;
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
   const pend = !w && state.tisa;
@@ -198,6 +200,12 @@ function save(c) {
   if (o.error) { msg = o.error === 'capot' ? t().capotMsg(o.sum) : o.error === 'sum' ? t().sumMsg(o.sum, o.valid) : ''; return render(); }
   done(o.state);
 }
+// quick buttons beside each field: 16 = القبائل, 26 = صان/تو, saved at once for that team (undo is there)
+document.querySelectorAll('.qk button').forEach((b) => b.onclick = () => {
+  const team = b.parentElement.dataset.t, p = +b.textContent;
+  const o = addRound(state, { nous: team === 'nous' ? p : 0, eux: team === 'eux' ? p : 0, contract: p === 16 ? 'suit' : 'santou' });
+  if (!o.error) done(o.state);
+});
 function done(st) {
   state = st; msg = ''; contract = null; $('nous').value = $('eux').value = ''; // the next round may be another contract: unselect it
   if (mode === 'dozen' && winner(state)) return advance(); // dozen moves on at once

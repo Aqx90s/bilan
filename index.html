@@ -102,13 +102,13 @@ svg.i{width:20px;height:20px;flex:none}
 .app.ov .dock{transform:translateY(100%);opacity:0;pointer-events:none;overflow:hidden}
 /* dock */
 .dock{background:var(--dock);border-top:1.5px solid var(--edge);padding:8px 14px calc(env(safe-area-inset-bottom) + 10px);display:grid;gap:8px}
-.chips{display:flex;gap:8px;align-items:center}.chips .sl{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}.chips .chip{font-family:var(--font-num);font-size:20px;font-weight:700}
+.chips{display:flex;gap:8px;align-items:center}
 .chip{flex:1;min-width:0;height:40px;border-radius:12px;border:1.5px solid var(--edge);background:var(--card);display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:600}
 .chip svg{width:20px;height:20px}
 .chip[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--on-sel)}
 .chip.q{flex:1;--q-bg:var(--paper);--q-edge:var(--edge)}.chip.q svg.qd{width:18px;height:24px}
 .chip.q[aria-pressed=true]{--q-bg:#fff;--q-edge:#fff;--q-blk:#10201A;--q-red:#C62A2A}
-.ins{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ins{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side{display:flex;gap:5px}.side .fld{flex:1;min-width:0}.side.b .qk{order:2}.qk{display:grid;gap:4px;width:40px;flex:none}.qk button{height:25px;border-radius:9px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink-soft);font:700 15px/1 var(--font-num);padding:0}.qk button:active{transform:scale(.94)}
 .fld{position:relative;background:var(--card);border:1.5px solid var(--edge);border-radius:14px;height:54px;display:flex;align-items:center;justify-content:center}
 .fld.a{--tc:var(--tA)}.fld.b{--tc:var(--tB-deep)}
 .fld.a,.fld.b{border-color:color-mix(in srgb,var(--tc) 40%,var(--edge));background:color-mix(in srgb,var(--tc) 7%,var(--card))}
@@ -210,8 +210,8 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 <div class="dock">
 <div class="chips" role="group" id="cbtns" hidden></div>
 <div class="ins">
-<form class="one fld a"><label for="nous" id="inNousL"></label><input id="nous" maxlength="2" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="0"></form>
-<form class="one fld b"><label for="eux" id="inEuxL"></label><input id="eux" maxlength="2" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="0"></form>
+<div class="side a"><div class="qk" data-t="nous"><button type="button">16</button><button type="button">26</button></div><form class="one fld a"><label for="nous" id="inNousL"></label><input id="nous" maxlength="2" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="0"></form></div>
+<div class="side b"><div class="qk" data-t="eux"><button type="button">16</button><button type="button">26</button></div><form class="one fld b"><label for="eux" id="inEuxL"></label><input id="eux" maxlength="2" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="0"></form></div>
 </div>
 <div class="msg" id="msg" role="status"></div>
 <button class="save" id="save" type="button"></button>
