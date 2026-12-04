@@ -4,6 +4,7 @@ export const SUITS = ['bik', 'kir', 'karo', 'trf'];
 export const CONTRACTS = ['suit', 'santou'];
 export const ALL_SUMS = [16, 25, 26, 35, 32, 52];
 export const TARGET = 100;
+export const DOZEN = 12;
 
 const isSuit = (c) => c === 'suit' || SUITS.includes(c);
 
@@ -82,6 +83,11 @@ export function addRound(state, { nous, eux, contract = null, coinche = false })
 export function mashaWin(state, team) {
   return winner(state) ? state : { ...state, masha: team };
 }
+
+// Dozen mode: tally of won matches (البلانات), first to 12 wins.
+export const newDozen = () => ({ nous: 0, eux: 0 });
+export const recordWin = (dz, team) => ({ ...dz, [team]: dz[team] + 1 });
+export const dozenWinner = (dz) => (dz.nous >= DOZEN ? 'nous' : dz.eux >= DOZEN ? 'eux' : null);
 
 // Undo: clears مسحة first, otherwise removes the last round.
 export function undo(state) {

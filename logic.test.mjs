@@ -97,3 +97,13 @@ console.log('fill checks passed');
   assert.deepEqual(L.totals(L.newMatch()), { nous: 0, eux: 0 });
   console.log('kreek checks passed');
 }
+
+// dozen tally
+{
+  let dz = L.newDozen();
+  for (let i = 0; i < 11; i++) dz = L.recordWin(dz, 'eux');
+  assert.equal(L.dozenWinner(dz), null);
+  dz = L.recordWin(dz, 'eux');
+  assert.equal(L.dozenWinner(dz), 'eux');
+  console.log('dozen checks passed');
+}
