@@ -87,3 +87,13 @@ assert.equal(fillOther(16, 'suit', false), 0);
 assert.equal(fillOther(16, 'santou', false), 10);
 assert.equal(fillOther(20, 'suit', false), null);      // impossible in a suit round
 console.log('fill checks passed');
+
+// kreek: both teams start with it
+{
+  const m = L.newMatch(26);
+  assert.deepEqual(L.totals(m), { nous: 26, eux: 26 });
+  let s = L.addRound(m, { nous: 16, eux: 0, contract: 'suit' }).state;
+  assert.deepEqual(L.totals(s), { nous: 42, eux: 26 });
+  assert.deepEqual(L.totals(L.newMatch()), { nous: 0, eux: 0 });
+  console.log('kreek checks passed');
+}

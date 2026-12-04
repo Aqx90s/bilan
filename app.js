@@ -5,10 +5,13 @@ const KEY = 'belote-mr-v1';
 const $ = (id) => document.getElementById(id);
 const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
 let lang = saved?.lang || 'ar';
-let state = saved?.state || newMatch();
+// kreek setting: on by default at 26
+let kreekOn = saved?.kreekOn ?? true, kreekVal = saved?.kreekVal ?? 26;
+const kreek = () => (kreekOn ? kreekVal : 0);
+let state = saved?.state || newMatch(kreek());
 let contract = null, coinche = false, msg = '';
 const t = () => STRINGS[lang];
-const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state }));
+const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
 
 // On save: if only one score is typed, fill the other from the contract's total.
@@ -59,6 +62,7 @@ function render() {
   $('pickT').textContent = s.mashaPick; $('pickCancel').textContent = s.cancel;
   $('askT').textContent = s.askContract; $('askSuit').textContent = s.suit; $('askSan').textContent = s.santou; $('askCancel').textContent = s.cancel;
   $('pickNous').textContent = s.nous; $('pickEux').textContent = s.eux;
+  $('kreekL').textContent = s.kreek; $('kreekOn').checked = kreekOn; $('kreekVal').value = kreekVal; $('kreekVal').disabled = !kreekOn;
   $('lang').replaceChildren(...Object.entries(STRINGS).map(([k, v]) => new Option(v.name, k, false, k === lang)));
   persist();
 }
@@ -83,7 +87,7 @@ $('undo').onclick = () => { state = undo(state); render(); };
 // second tap confirms (confirm() is blocked in embedded viewers)
 let armed = 0;
 $('newm').onclick = (e) => {
-  if (Date.now() - armed < 3000) { armed = 0; state = newMatch(); render(); return; }
+  if (Date.now() - armed < 3000) { armed = 0; state = newMatch(kreek()); render(); return; }
   armed = Date.now(); const b = e.currentTarget, old = b.textContent; b.textContent = t().confirmNew;
   setTimeout(() => { if (armed) { armed = 0; b.textContent = old; } }, 3000);
 };
@@ -94,6 +98,10 @@ $('pickCancel').onclick = () => $('pick').close();
 $('gear').onclick = () => $('set').showModal();
 $('setClose').onclick = () => $('set').close();
 $('lang').onchange = (e) => { lang = e.target.value; render(); };
+// kreek change applies to the current match too
+const setKreek = () => { state = { ...state, kreek: kreek() }; render(); };
+$('kreekOn').onchange = (e) => { kreekOn = e.target.checked; setKreek(); };
+$('kreekVal').onchange = (e) => { const v = Number(e.target.value); if (Number.isInteger(v) && v >= 0 && v < 100) kreekVal = v; setKreek(); };
 
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

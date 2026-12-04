@@ -51,12 +51,13 @@ export function fillOther(typed, contract, coinche) {
   return ALONE_ZERO.includes(typed) ? 0 : undefined;
 }
 
-export const newMatch = () => ({ rounds: [], masha: null });
+// kreek: points both teams start the match with (0 = off)
+export const newMatch = (kreek = 0) => ({ rounds: [], masha: null, kreek });
 
 export function totals(state) {
   return state.rounds.reduce(
     (t, r) => ({ nous: t.nous + r.nous, eux: t.eux + r.eux }),
-    { nous: 0, eux: 0 }
+    { nous: state.kreek || 0, eux: state.kreek || 0 }
   );
 }
 
