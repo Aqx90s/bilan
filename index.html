@@ -56,9 +56,9 @@ svg.i{width:20px;height:20px;flex:none}
 .n.z{opacity:.4}.r.ft .n{color:var(--ink)}
 /* the box = the current score of the hundred, right above the inputs */
 .sumw{height:calc(var(--line)*2.5);display:flex;align-items:flex-end;padding-bottom:6px;break-inside:avoid}
-.sum{flex:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:calc(var(--line)*1.6);border-radius:14px;background:color-mix(in srgb,var(--muted) 16%,var(--paper));text-align:center}
+.sum{flex:1;display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;height:calc(var(--line)*1.6);border-radius:14px;background:color-mix(in srgb,var(--muted) 16%,var(--paper));text-align:center}
 .sum>div{display:flex;align-items:baseline;justify-content:center;gap:8px}.sum b{font-family:var(--font-num);font-weight:700;font-size:44px;line-height:1}.sum b{color:var(--ink)}
-.sum small,.sum>span{font-size:13px;font-weight:600;color:var(--muted)}
+.sum>span{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;justify-self:center} /* same columns as the rounds above */
 .tag{align-self:center;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:600;color:var(--muted);line-height:1.1;white-space:nowrap}
 .tag svg{width:16px;height:16px}
 .tag svg.qd{width:15px;height:20px;--q-num:none;--q-bg:var(--paper);--q-edge:var(--muted)}

@@ -104,7 +104,7 @@ function renderSheet(s, w, pend) {
   html += `<section class="live${wc(w)}">${hn(dz.n || hist.length)}${rows.join('')}`;
   // the hundred's total: a grey box a little under the rounds (no pen line), in sheet ink
   const tt = totals(state);
-  html += `<div class="sumw"><div class="sum" aria-label="${esc(s.total)}"><div><small>${esc(s.nous)}</small><b>${tt.nous}</b></div><span>${esc(s.total)}</span><div><b>${tt.eux}</b><small>${esc(s.eux)}</small></div></div></div>`;
+  html += `<div class="sumw"><div class="sum" aria-label="${esc(s.total)}"><div><b>${tt.nous}</b></div><span>${esc(s.total)}</span><div><b>${tt.eux}</b></div></div></div>`;
   if (w) html += `<div class="win">${PEN}<b>${esc(s.wins(w))}</b></div>`; // pen line under the hundred, then who won
   html += '</section>';
   tgt = null; $('sin').innerHTML = html;
