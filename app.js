@@ -150,7 +150,7 @@ function render() {
   renderDeal(s, w);
   $('newm').textContent = mode === 'dozen' && w && !dzw ? s.nextMatch : w && mode !== 'dozen' ? s.newHundred : s.newMatch;
   // finished hundred (المية mode, or the dozen is won): the sheet stays; the dock keeps only undo + start again
-  document.querySelector('.app').classList.toggle('over', !!w || !!dzw);
+  document.querySelector('.app').classList.toggle('over', (!!w && mode !== 'dozen') || !!dzw); // dozen keeps its usual buttons after a won hundred
   document.querySelector('.app').classList.toggle('dzover', !!dzw); // fields stay after a won hundred: typing starts the next one
   $('modeL').textContent = s.modeL; $('dzReset').textContent = s.dzReset; $('dzReset').hidden = mode !== 'dozen';
   $('mode').replaceChildren(new Option(s.modeCent, 'cent', false, mode !== 'dozen'), new Option(s.modeDozen(dzTo), 'dozen', false, mode === 'dozen'));
@@ -229,6 +229,7 @@ function kbTeam(team) {
     b.innerHTML = `<b>${p}</b><small>${c === 'suit' ? s.tribes : s[c]}${co ? ' × 2' : ''}</small>`;
     b.onclick = () => {
       $('kb').close();
+      if (!nextIfWon()) return;
       const o = addRound(state, { nous: team === 'nous' ? p : 0, eux: team === 'eux' ? p : 0, contract: c, coinche: co, capot: true });
       if (!o.error) done(o.state);
     };
@@ -302,6 +303,7 @@ function askTisaRules() {
 function tisaBy(team) {
   $('pick').close();
   if (mode !== 'dozen') return centTisa(team);
+  if (!nextIfWon()) return; // a tisa after a won hundred belongs to the next one
   if (!tisaCont) { prev = { state, dz }; dz = hundredDone(applyDelta(dz, team, tisaDelta(tisaType, null)), state, team); state = after(team); }
   else state = { ...state, tisa: { team, type: tisaType, at: state.rounds.length } };
   render();
