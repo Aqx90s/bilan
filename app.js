@@ -133,7 +133,7 @@ function render() {
     return b;
   }));
   $('cbtns').hidden = !typing;
-  $('save').textContent = s.save; $('save').disabled = !!w;
+  $('save').textContent = s.save; $('save').disabled = false; // after a win, a typed round starts the next hundred
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
   const pend = !w && state.tisa;
   const note = msg || (tie ? s.tie : '');
@@ -150,7 +150,8 @@ function render() {
   renderDeal(s, w);
   $('newm').textContent = mode === 'dozen' && w && !dzw ? s.nextMatch : w && mode !== 'dozen' ? s.newHundred : s.newMatch;
   // finished hundred (المية mode, or the dozen is won): the sheet stays; the dock keeps only undo + start again
-  document.querySelector('.app').classList.toggle('over', !!w && (mode !== 'dozen' || !!dzw));
+  document.querySelector('.app').classList.toggle('over', !!w || !!dzw);
+  document.querySelector('.app').classList.toggle('dzover', !!dzw); // fields stay after a won hundred: typing starts the next one
   $('modeL').textContent = s.modeL; $('dzReset').textContent = s.dzReset; $('dzReset').hidden = mode !== 'dozen';
   $('mode').replaceChildren(new Option(s.modeCent, 'cent', false, mode !== 'dozen'), new Option(s.modeDozen(dzTo), 'dozen', false, mode === 'dozen'));
   $('setT').textContent = s.settings; $('langL').textContent = s.language; $('setClose').textContent = s.close; $('setX').setAttribute('aria-label', s.close);
@@ -193,8 +194,10 @@ function askCapot(i) {
   $('cf').showModal();
 }
 function save(c) {
+  if (winner(state) && $('nous').value === '' && $('eux').value === '') return; // nothing typed: stay on the win
+  if (!nextIfWon()) return;
   if (!c && [$('nous').value, $('eux').value].sort().join() === ',16') c = 'suit'; // a lone 16 is always القبائل: no question, the other side gets 0
-  const f = winner(state) ? 'ok' : fillEmpty(c);
+  const f = fillEmpty(c);
   if (f === 'ask') return $('ask').showModal();
   if (f === 'bad') { msg = c ? t().sumMsg(num($($('nous').value === '' ? 'eux' : 'nous')), validSums(c, false)) : t().fillBoth; return render(); }
   const r = { nous: num($('nous')), eux: num($('eux')) };
@@ -205,13 +208,13 @@ function save(c) {
 }
 // quick buttons beside each field: 16 = القبائل, 26 = صان/تو, saved at once for that team (undo is there)
 document.querySelectorAll('.qk button').forEach((b) => b.onclick = () => {
+  if (!nextIfWon()) return;
   const team = b.parentElement.dataset.t, p = +b.textContent;
   const o = addRound(state, { nous: team === 'nous' ? p : 0, eux: team === 'eux' ? p : 0, contract: p === 16 ? 'suit' : 'santou' });
   if (!o.error) done(o.state);
 });
 function done(st) {
   state = st; msg = ''; contract = null; $('nous').value = $('eux').value = ''; // the next round may be another contract: unselect it
-  if (mode === 'dozen' && winner(state)) return advance(); // dozen moves on at once
   render();
 }
 
@@ -263,6 +266,15 @@ $('newm').onclick = (e) => {
   $('cfNo').onclick = () => $('cf').close();
   $('cf').showModal();
 };
+// a round entered after a won hundred starts the next hundred first (the win text goes away)
+function nextIfWon() {
+  const w = winner(state);
+  if (!w) return true;
+  if (mode !== 'dozen') { state = after(w); return true; }
+  const ts = state.tisa;
+  if (dozenWinner(dz, dzTo) || (ts && w !== ts.team && ts.type === 'p7')) { advance(); return false; } // p7 asks first
+  advance(); return !dozenWinner(dz, dzTo);
+}
 // dozen: credit the finished hundred and start the next one
 function advance() {
   const w = winner(state), ts = state.tisa;
