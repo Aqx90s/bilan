@@ -65,9 +65,18 @@ export function c50Loser(state) {
   for (const r of state.rounds) {
     t.nous += r.nous; t.eux += r.eux;
     const sum = r.nous + r.eux, victim = r.nous === 0 ? 'nous' : r.eux === 0 ? 'eux' : null;
-    if (victim && (sum === 25 || sum === 35) && t[victim] <= 50) return victim;
+    // 25 / 35 is always a capot; a coinche 32 / 52 only when marked (the team took no trick)
+    if (victim && (sum === 25 || sum === 35 || r.capot) && t[victim] <= 50) return victim;
   }
   return null;
+}
+
+// Would this coinche round (32 / 52 against 0) end the hundred by الفراج if it was a capot?
+export function coincheCapotMatters(state, { nous, eux }) {
+  const sum = nous + eux;
+  if (!state.c50 || (sum !== 32 && sum !== 52) || (nous !== 0 && eux !== 0)) return false;
+  const victim = nous === 0 ? 'nous' : 'eux';
+  return state.rounds.reduce((a, r) => a + r[victim], 0) <= 50;
 }
 
 export function dbbLoser(state) {
@@ -100,11 +109,11 @@ export function winner(state) {
 }
 
 // Returns {state, error?}; invalid or finished match leaves state unchanged.
-export function addRound(state, { nous, eux, contract = null, coinche = false }) {
+export function addRound(state, { nous, eux, contract = null, coinche = false, capot = false }) {
   if (winner(state)) return { state, error: 'finished' };
   const v = validateRound({ nous, eux, contract, coinche });
   if (!v.ok) return { state, error: v.capotBad ? 'capot' : 'sum', sum: v.sum, valid: v.valid };
-  const round = { nous, eux, contract, coinche: !!coinche };
+  const round = { nous, eux, contract, coinche: !!coinche, ...(capot && { capot: true }) };
   return { state: { ...state, rounds: [...state.rounds, round] } };
 }
 

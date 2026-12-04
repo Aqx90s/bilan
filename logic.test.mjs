@@ -159,3 +159,15 @@ console.log('tisa and dbb checks passed');
   assert.deepEqual(L.totals(n), { nous: 26 + 47, eux: 27 });
   console.log('kreek loss checks passed');
 }
+
+// الفراج with coinche: only a marked capot ends the hundred
+{
+  let m = L.newMatch(0, false, true);
+  assert.equal(L.coincheCapotMatters(m, { nous: 0, eux: 32 }), true);
+  const plain = L.addRound(m, { nous: 0, eux: 32, coinche: true }).state;
+  assert.equal(L.winner(plain), null);
+  const cap = L.addRound(m, { nous: 0, eux: 32, coinche: true, capot: true }).state;
+  assert.equal(L.winner(cap), 'eux');
+  assert.equal(L.coincheCapotMatters(L.newMatch(26, false, false), { nous: 0, eux: 52 }), false);
+  console.log('coinche capot checks passed');
+}

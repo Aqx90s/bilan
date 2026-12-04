@@ -1,4 +1,4 @@
-import { CONTRACTS, SUITS, addRound, newDozen, recordWin, dozenWinner, fillOther, endMatch, tisaDelta, applyDelta, other, validSums, newMatch, totals, undo, winner } from './logic.js';
+import { CONTRACTS, SUITS, addRound, newDozen, recordWin, dozenWinner, fillOther, coincheCapotMatters, endMatch, tisaDelta, applyDelta, other, validSums, newMatch, totals, undo, winner } from './logic.js';
 import { STRINGS } from './strings.js';
 
 const KEY = 'belote-mr-v1';
@@ -102,11 +102,21 @@ for (const id of ['nous', 'eux']) {
   $(id).form.addEventListener('submit', (e) => { e.preventDefault(); $(id).blur(); save(contract); });
 }
 $('coinche').onclick = () => { coinche = !coinche; render(); };
-function save(c) {
+function save(c, capot) {
   const f = winner(state) ? 'ok' : fillEmpty(c);
   if (f === 'ask') return $('ask').showModal();
   if (f === 'bad') { msg = c ? t().sumMsg(num($($('nous').value === '' ? 'eux' : 'nous')), validSums(c, coinche)) : t().fillBoth; return render(); }
-  const o = addRound(state, { nous: num($('nous')), eux: num($('eux')), contract: c, coinche });
+  const r = { nous: num($('nous')), eux: num($('eux')) };
+  // الفراج: a coinche 32 / 52 against 0 counts only if the team took no trick at all
+  if (capot === undefined && !winner(state) && coincheCapotMatters(state, r)) {
+    const s = t();
+    $('cfT').textContent = s.capotQ; $('cfMsg').textContent = s.capotNote;
+    $('cfYes').textContent = s.capotYes; $('cfNo').textContent = s.capotNo;
+    $('cfYes').onclick = () => { $('cf').close(); save(c, true); };
+    $('cfNo').onclick = () => { $('cf').close(); save(c, false); };
+    return $('cf').showModal();
+  }
+  const o = addRound(state, { ...r, contract: c, coinche, capot: !!capot });
   if (o.error) { msg = o.error === 'capot' ? t().capotMsg(o.sum) : o.error === 'sum' ? t().sumMsg(o.sum, o.valid) : ''; return render(); }
   state = o.state; msg = ''; $('nous').value = $('eux').value = '';
   if (mode === 'dozen' && winner(state)) return advance(); // dozen moves on at once
