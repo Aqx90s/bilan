@@ -83,17 +83,24 @@ function renderSheet(s, w, pend) {
     if (live && n) out[out.length - 1] = out[out.length - 1].replace('class="r', 'class="r cur');
     return [out, off];
   };
-  const hist = mode === 'dozen' ? dz.hist || [] : [];
-  let html = hist.map((h) => {
-    const [rows] = rowsOf(h, false), e = h.winner;
-    return `<section class="past">${rows.join('')}<div class="hsep" aria-hidden="true">${PEN}<span class="sc"><span class="${e === 'nous' ? 'wn' : ''}">${esc(s.nous)} ${h.tally.nous}</span><i>-</i><span class="${e === 'eux' ? 'wn' : ''}">${h.tally.eux} ${esc(s.eux)}</span></span></div></section>`;
+  const dzm = mode === 'dozen', hist = dzm ? dz.hist || [] : [];
+  const hn = (i) => dzm ? `<div class="hn">${esc(s.hundredN(i + 1))}</div>` : '';
+  const wc = (team) => team === 'nous' ? ' wA' : team === 'eux' ? ' wB' : '';
+  const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+  let html = hist.map((h, i) => {
+    const [rows] = rowsOf(h, false), p = i ? hist[i - 1].tally : { nous: 0, eux: 0 };
+    const dA = h.tally.nous - p.nous, dB = h.tally.eux - p.eux;
+    // a تيسة (or anything but a plain +1 to the winner) changed the dozen: show it in red between two pen lines
+    const plain = dA + dB === 1 && (h.winner === 'nous' ? dA : dB) === 1;
+    const dl = plain ? '' : `<div class="r dl"><div><span class="n" dir="ltr">${sg(dA)}</span></div><div class="tag">${esc(s.tisa)}</div><div><span class="n" dir="ltr">${sg(dB)}</span></div></div><div class="hsep" aria-hidden="true">${PEN}</div>`;
+    return `<section class="past${wc(h.winner)}">${hn(i)}${rows.join('')}<div class="hsep" aria-hidden="true">${PEN}</div>${dl}</section>`;
   }).join('');
   const [rows, off] = rowsOf(state, true), n = state.rounds.length;
   if (pend) {
     rows.splice(Math.min(state.tisa.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(s.tisaPending(s[state.tisa.team]))}</div>`);
   }
-  html += `<section class="live">${rows.join('')}`;
-  if (!n && !pend) html += hist.length ? `<div class="note">${esc(s.nextHundred((dz.n || hist.length) + 1))}</div>` : `<div class="empty"><img class="mk-l" src="brand/mark-light.svg" alt=""><img class="mk-d" src="brand/mark-dark.svg" alt=""><b>${esc(s.emptyT)}</b><span>${esc(s.emptyP)}</span></div>`;
+  html += `<section class="live${wc(w)}">${hn(dz.n || hist.length)}${rows.join('')}`;
+  if (!n && !pend && !hist.length) html += `<div class="empty"><img class="mk-l" src="brand/mark-light.svg" alt=""><img class="mk-d" src="brand/mark-dark.svg" alt=""><b>${esc(s.emptyT)}</b><span>${esc(s.emptyP)}</span></div>`;
   if (w) html += `<div class="win"><b>${esc(s.wins(w))}</b>${PEN}</div>`;
   html += '</section>';
   tgt = null; $('sin').innerHTML = html;
@@ -125,10 +132,9 @@ function render() {
   $('msg').innerHTML = note ? WARN : ''; $('msg').append(note);
   const dzw = mode === 'dozen' && dozenWinner(dz);
   $('ovBack').textContent = s.ovBack; $('sheet').setAttribute('aria-label', s.ovAria);
-  $('ttl').textContent = mode === 'dozen' ? s.hundredN((dz.n || 0) + 1) : s.hundredT;
-  $('sub').textContent = dzw ? s.dzWins(s[dzw]) : mode === 'dozen' ? s.dzTo12 : s.centTo100; $('sub').className = dzw ? 'dw' : '';
-  $('dzLine').hidden = mode !== 'dozen';
-  $('dzLine').innerHTML = `<span class="ta">${dz.nous}</span><i>-</i><span class="tb">${dz.eux}</span>`; $('dzLine').setAttribute('aria-label', s.dzAria(dz.nous, dz.eux));
+  $('modeBtn').textContent = dzw ? s.dzWins(s[dzw]) : mode === 'dozen' ? s.dzTo12 : `${s.hundredT} ${s.centTo100}`; $('modeBtn').classList.toggle('dw', !!dzw);
+  $('dzA').hidden = $('dzB').hidden = mode !== 'dozen';
+  $('dzA').textContent = dz.nous; $('dzB').textContent = dz.eux; $('modeBtn').setAttribute('aria-label', (mode === 'dozen' ? s.dzAria(dz.nous, dz.eux) + ' — ' : '') + s.modeQ);
   renderSheet(s, w, pend);
   $('undoT').textContent = s.undo; $('tisa').textContent = s.tisa;
   $('tisa').disabled = !!w || !!state.tisa;

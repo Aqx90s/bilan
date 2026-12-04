@@ -37,15 +37,15 @@ svg.i{width:20px;height:20px;flex:none}
 /* header */
 .hdr{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 14px 4px}
 .hdr .sp{flex:1}
-.deal,.mode{width:128px;height:58px;flex:none}.mode{border-radius:14px;border:1.5px solid var(--edge);background:var(--card);padding:0 10px;text-align:center}
+.deal{width:128px;height:58px;flex:none}
+.mode{height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--edge);background:var(--card);font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}.mode.dw{color:var(--ink);border-color:var(--ink)}
 .deal{display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 9px 3px 3px;border-radius:14px;border:1.5px solid var(--edge);background:var(--card);text-align:start}
 .deal span{font-size:12px;line-height:1.25;color:var(--muted)}.deal span b{display:block;font-size:14px;white-space:nowrap;color:var(--text);font-weight:600}
 .compass .ind{transition:transform .34s var(--ease-out),opacity .34s var(--ease-out)}
-.hdr .t{line-height:1.2;min-width:0}.hdr .t b{display:block;font-size:17px;font-weight:600}.hdr .t span{font-size:13px;color:var(--muted);white-space:nowrap}.hdr .t span.dw{color:var(--ink);font-weight:600}
-.tally{font-family:var(--font-num);font-weight:700;font-size:28px;justify-content:center;color:var(--ink);display:flex;gap:.3em;align-items:baseline}
-.tally i{font-style:normal;color:var(--ink-soft)}.tally .ta{color:var(--tA)}.tally .tb{color:var(--tB-deep)}
-.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
-.cols{display:grid;grid-template-columns:1fr minmax(44px,auto) 1fr;align-items:center;margin:0 16px;padding:2px 0 6px;border-bottom:1.5px solid var(--edge);font-size:15px;font-weight:600;text-align:center}
+.ib{width:58px;height:58px;flex:none;display:grid;place-items:center;border-radius:14px;border:1.5px solid var(--edge);background:var(--card)}.ib svg.i{width:24px;height:24px}
+.cols{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:0 16px;padding:0 0 6px;border-bottom:1.5px solid var(--edge);font-size:16px;font-weight:600}
+.tm{display:flex;align-items:baseline;justify-content:center;gap:.45em}.tm.a{--tc:var(--tA)}.tm.b{--tc:var(--tB-deep)}
+.tn{font-family:var(--font-num);font-weight:700;font-size:30px;line-height:1;color:var(--tc)}
 /* sheet */
 .sheet{position:relative;overflow-x:auto;overflow-y:hidden;padding:0 0 8px;touch-action:pan-x;background-image:linear-gradient(to bottom,transparent calc(var(--bg) - 1.5px),var(--rule) calc(var(--bg) - 1.5px));background-size:100% var(--bg);background-attachment:local;scrollbar-width:none;overscroll-behavior:contain}
 .sheet::-webkit-scrollbar{display:none}
@@ -75,13 +75,14 @@ svg.i{width:20px;height:20px;flex:none}
 .sin{height:100%;column-count:1;column-fill:auto;column-gap:24px;column-rule:2.5px solid var(--ink)}
 .sin>section,.r{break-inside:avoid}.sin>section{padding-inline:16px}
 /* overview: zoom --z is fitted by app.js so every hundred shows; narrow columns */
-.app.ov .sheet{padding-bottom:62px}.hsep .sc{white-space:nowrap}.app.ov .hsep .sc{font-size:17px;gap:.3em}.app.ov .hsep .sc .wn{font-size:19px}
+.app.ov .sheet{padding-bottom:62px}
 .app.ov .sin{zoom:var(--z,.5);column-width:190px;column-count:auto;column-rule-width:calc(2px / var(--z,.5))}
 .past .r.past .n{font-size:26px;color:var(--ink-soft)}
-.hsep{position:relative;height:calc(var(--line)*2);display:flex;align-items:flex-end;justify-content:center}
+.hsep{position:relative;height:0}
+.hn{display:flex;justify-content:center;align-items:flex-end;height:var(--line);padding-bottom:7px;font-family:var(--font-display);font-size:16px;font-weight:600;color:var(--ink)}
+.r.dl .n,.r.dl .tag{color:var(--red)}.r.dl .tag{font-size:12px}
+.wA>.r:not(.dl)>div:first-child .n,.wB>.r:not(.dl)>div:last-child .n{color:var(--tc)}.wA{--tc:var(--tA)}.wB{--tc:var(--tB-deep)}
 .hsep svg{position:absolute;top:-6px;inset-inline:0;width:100%;height:12px}.hsep path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.hsep .sc{font-family:var(--font-num);font-weight:700;font-size:24px;line-height:1;padding-bottom:7px;color:var(--ink-soft);display:flex;gap:.5em;align-items:baseline}
-.hsep .sc i{font-style:normal}.hsep .sc .wn{color:var(--ink);font-size:28px}
 .ovback{position:absolute;inset-inline:0;margin:0 auto;width:max-content;bottom:calc(env(safe-area-inset-bottom) + 18px);height:44px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:600;box-shadow:var(--shadow-pop);animation:fade .28s var(--ease-out)}
 .dock{transition:transform .28s var(--ease-out),opacity .28s var(--ease-out)}
 .app.ov .dock{transform:translateY(100%);opacity:0;pointer-events:none;overflow:hidden}
@@ -177,10 +178,9 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 <header class="hdr">
 <button class="deal" id="dealBtn" type="button"></button>
 <span class="sp"></span>
-<button class="mode t" id="modeBtn" type="button"><b id="ttl"></b><span id="sub"></span></button>
 <button class="ib" id="gear" type="button" aria-label="settings"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </header>
-<div class="cols"><div id="lblNous"></div><div class="tally" id="dzLine" hidden></div><div id="lblEux"></div></div>
+<div class="cols"><div class="tm a"><span id="lblNous"></span><b class="tn" id="dzA"></b></div><button class="mode" id="modeBtn" type="button"></button><div class="tm b"><b class="tn" id="dzB"></b><span id="lblEux"></span></div></div>
 <div class="sheet" id="sheet" role="region"><div class="sin" id="sin"></div></div>
 <button class="ovback" id="ovBack" type="button" hidden></button>
 <div class="dock">
