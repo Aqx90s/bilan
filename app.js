@@ -24,7 +24,7 @@ const dbbFlag = () => dbbOn && (mode === 'dozen' || black());
 const fresh = () => newMatch(kreek(), dbbFlag(), c50On && black());
 let prev = null; // last finished hundred in the dozen, for undo
 if (!saved?.state) state = fresh();
-let contract = null, msg = '';
+let contract = null, msg = '', ov = false; // ov: overview (pinch) mode
 const t = () => STRINGS[lang];
 const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn2: dbbOn, c50On, tisaAsked, centPts, centAsked }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
@@ -48,31 +48,42 @@ const COI = '<svg class="ci x2" aria-hidden="true"><use href="#s-coinche"/></svg
 const WARN = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>';
 const isSuit = (c) => c === 'suit' || SUITS.includes(c);
 
-// the ruled sheet: one row per round with the RUNNING totals; the last row is the big current one
+// the ruled sheet: one row per round with the RUNNING totals; the last row of the current hundred is the big one.
+// Dozen: finished hundreds stay above (dz.hist), each closed by a pen line and the dozen score after it.
+const PEN = '<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M196 8 Q100 10 4 4"/></svg>';
 function renderSheet(s, w, pend) {
-  const rows = [], n = state.rounds.length;
   const tag = (r) => {
     if (r.capot) return `<div class="tag"><span class="kb">${esc(s.capotTag)}</span></div>`;
     const inner = (r.contract ? (isSuit(r.contract) ? QUAD.replace('aria-hidden="true"', `aria-label="${esc(s.tribes)}"`) : `<span>${esc(s.santou.replace(/ \/ /, '/'))}</span>`) : '') + (r.coinche ? COI : '');
     return inner ? `<div class="tag">${inner}</div>` : '<div></div>';
   };
-  const row = (t, mid, cur, i) => {
-    const tap = i != null && capotMarkable(state.rounds[i]);
-    return `<div class="r${cur ? ' cur' : ''}${tap ? ' tap' : ''}"${tap ? ` data-i="${i}" role="button" tabindex="0" aria-label="${esc(s.tapCapot)}"` : ''}><div><span class="n">${t.nous}</span></div>${mid}<div><span class="n">${t.eux}</span></div></div>`;
+  // rows of one hundred `st`; live = the current one (big last row, tap for capot)
+  const rowsOf = (st, live) => {
+    const out = [], n = st.rounds.length, off = st.kreek > 0 ? 1 : 0;
+    const row = (t, mid, cur, i) => {
+      const tap = live && i != null && capotMarkable(st.rounds[i]);
+      return `<div class="r${cur ? ' cur' : live ? '' : ' past'}${tap ? ' tap' : ''}"${tap ? ` data-i="${i}" role="button" tabindex="0" aria-label="${esc(s.tapCapot)}"` : ''}><div><span class="n">${t.nous}</span></div>${mid}<div><span class="n">${t.eux}</span></div></div>`;
+    };
+    if (off) out.push(row(totals({ ...st, rounds: [] }), '<div></div>', false));
+    st.rounds.forEach((r, i) => out.push(row(totals({ ...st, rounds: st.rounds.slice(0, i + 1) }), tag(r), false, i)));
+    if (live && n) out[out.length - 1] = out[out.length - 1].replace('class="r', 'class="r cur');
+    return [out, off];
   };
-  const off = state.kreek > 0 ? 1 : 0;
-  if (off) rows.push(row(totals({ ...state, rounds: [] }), '<div></div>', false));
-  state.rounds.forEach((r, i) => rows.push(row(totals({ ...state, rounds: state.rounds.slice(0, i + 1) }), tag(r), false, i)));
-  if (n) rows[rows.length - 1] = rows[rows.length - 1].replace('class="r', 'class="r cur');
+  const hist = mode === 'dozen' ? dz.hist || [] : [];
+  let html = hist.map((h) => {
+    const [rows] = rowsOf(h, false), e = h.winner;
+    return `<section class="past">${rows.join('')}<div class="hsep" aria-hidden="true">${PEN}<span class="sc"><span class="${e === 'nous' ? 'wn' : ''}">${esc(s.nous)} ${h.tally.nous}</span><i>-</i><span class="${e === 'eux' ? 'wn' : ''}">${h.tally.eux} ${esc(s.eux)}</span></span></div></section>`;
+  }).join('');
+  const [rows, off] = rowsOf(state, true), n = state.rounds.length;
   if (pend) {
     rows.splice(Math.min(state.tisa.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(s.tisaPending(s[state.tisa.team]))}</div>`);
   }
-  let html = rows.join('');
-  if (!n && !pend) html += `<div class="empty"><img class="mk-l" src="brand/mark-light.svg" alt=""><img class="mk-d" src="brand/mark-dark.svg" alt=""><b>${esc(s.emptyT)}</b><span>${esc(s.emptyP)}</span></div>`;
-  if (w) html += `<div class="win"><b>${esc(s.wins(w))}</b><svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M196 8 Q100 10 4 4"/></svg></div>`;
-  $('sheet').innerHTML = html;
-  $('sheet').querySelectorAll('.r.tap').forEach((el) => { el.onclick = () => askCapot(Number(el.dataset.i)); el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); askCapot(Number(el.dataset.i)); } }; });
-  requestAnimationFrame(() => { $('sheet').scrollTop = $('sheet').scrollHeight; });
+  html += rows.join('');
+  if (!n && !pend) html += hist.length ? `<div class="note">${esc(s.nextHundred((dz.n || hist.length) + 1))}</div>` : `<div class="empty"><img class="mk-l" src="brand/mark-light.svg" alt=""><img class="mk-d" src="brand/mark-dark.svg" alt=""><b>${esc(s.emptyT)}</b><span>${esc(s.emptyP)}</span></div>`;
+  if (w) html += `<div class="win"><b>${esc(s.wins(w))}</b>${PEN}</div>`;
+  $('sin').innerHTML = html;
+  $('sin').querySelectorAll('.r.tap').forEach((el) => { el.onclick = () => askCapot(Number(el.dataset.i)); el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); askCapot(Number(el.dataset.i)); } }; });
+  if (!ov) requestAnimationFrame(() => { $('sheet').scrollTop = $('sheet').scrollHeight; });
 }
 
 function render() {
@@ -98,10 +109,11 @@ function render() {
   const note = msg || (tie ? s.tie : '');
   $('msg').innerHTML = note ? WARN : ''; $('msg').append(note);
   const dzw = mode === 'dozen' && dozenWinner(dz);
+  $('ovBack').textContent = s.ovBack; $('sheet').setAttribute('aria-label', s.ovAria);
   $('ttl').textContent = mode === 'dozen' ? s.hundredN((dz.n || 0) + 1) : s.hundredT;
   $('sub').textContent = dzw ? s.dzWins(s[dzw]) : mode === 'dozen' ? s.dzTo12 : ''; $('sub').className = dzw ? 'dw' : '';
   $('dzLine').hidden = mode !== 'dozen';
-  $('dzLine').innerHTML = `<span>${dz.nous}</span><i>-</i><span>${dz.eux}</span>`; $('dzLine').setAttribute('aria-label', s.dzAria(dz.nous, dz.eux));
+  $('dzLine').innerHTML = `<span class="ta">${dz.nous}</span><i>-</i><span class="tb">${dz.eux}</span>`; $('dzLine').setAttribute('aria-label', s.dzAria(dz.nous, dz.eux));
   renderSheet(s, w, pend);
   $('undoT').textContent = s.undo; $('tisa').textContent = s.tisa;
   $('tisa').disabled = !!w || !!state.tisa;
@@ -209,7 +221,7 @@ function advance() {
   if (dozenWinner(dz)) return render();
   if (ts && w !== ts.team && ts.type === 'p7') return askP7(ts.team); // scorer chooses +6/+0 or +7/+1
   prev = { state, dz };
-  dz = hundredDone(ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team)) : recordWin(dz, w));
+  dz = hundredDone(ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team)) : recordWin(dz, w), state, w);
   state = after(w); msg = t().wins(w); render();
 }
 $('tisa').onclick = () => (mode === 'dozen' && !tisaAsked ? askTisaRules() : $('pick').showModal());
@@ -230,7 +242,7 @@ function askTisaRules() {
 function tisaBy(team) {
   $('pick').close();
   if (mode !== 'dozen') return centTisa(team);
-  if (!tisaCont) { prev = { state, dz }; dz = hundredDone(applyDelta(dz, team, tisaDelta(tisaType, null))); state = after(team); }
+  if (!tisaCont) { prev = { state, dz }; dz = hundredDone(applyDelta(dz, team, tisaDelta(tisaType, null)), state, team); state = after(team); }
   else state = { ...state, tisa: { team, type: tisaType, at: state.rounds.length } };
   render();
 }
@@ -266,7 +278,7 @@ $('pickEux').onclick = () => tisaBy('eux');
 function askP7(maker) {
   const s = t(), m = s[maker], o = s[other(maker)];
   $('p7T').textContent = s.p7Q(m); $('p7A').textContent = s.p7A(m, o); $('p7B').textContent = s.p7B(m, o);
-  const pick = (c) => { prev = { state, dz }; dz = hundredDone(applyDelta(dz, maker, tisaDelta('p7', false, c))); state = after(other(maker)); $('p7').close(); render(); };
+  const pick = (c) => { prev = { state, dz }; dz = hundredDone(applyDelta(dz, maker, tisaDelta('p7', false, c)), state, other(maker)); state = after(other(maker)); $('p7').close(); render(); };
   $('p7A').onclick = () => pick('a'); $('p7B').onclick = () => pick('b');
   $('p7').showModal();
 }
@@ -279,7 +291,7 @@ $('lang').onchange = (e) => { lang = e.target.value; render(); };
 // state.deal = seat that dealt round 1; state.after = winner of the last hundred (they choose the dealer).
 const SEATS = ['bottom', 'right', 'top', 'left'];
 const SEAT_TEAM = ['nous', 'eux', 'nous', 'eux'];
-const hundredDone = (d) => ({ ...d, n: (d.n || 0) + 1 }); // hundreds played in this dozen (the title shows the next number)
+const hundredDone = (d, st, w) => ({ ...d, n: (d.n || 0) + 1, hist: [...(d.hist || []), { rounds: st.rounds, kreek: st.kreek, dbb: st.dbb, c50: st.c50, ended: st.ended, tisa: st.tisa, winner: w, tally: { nous: d.nous, eux: d.eux } }] }); // hundreds played in this dozen (the title shows the next number)
 const after = (w) => ({ ...fresh(), after: w });
 const curSeat = () => (state.deal != null ? (((state.deal + state.rounds.length) % 4) + 4) % 4 : null);
 function renderDeal(s, w) {
@@ -373,6 +385,34 @@ function intro(step) {
   }
   d.addEventListener('cancel', (ev) => ev.preventDefault()); // must answer
   if (!d.open) d.showModal();
+}
+
+// Overview: pinch in on the sheet = see all hundreds (sheet smaller, dock slides away); pinch out / tap / back = entry mode
+const app = document.querySelector('.app'), dock = document.querySelector('.dock');
+function setOv(on) {
+  if (on === ov) return;
+  ov = on;
+  const h = dock.scrollHeight;
+  app.style.setProperty('--dh', h + 'px'); void app.offsetHeight;
+  app.classList.toggle('ov', on); dock.inert = on; $('ovBack').hidden = !on;
+  if (on) document.activeElement?.blur();
+  app.style.setProperty('--dh', on ? '0px' : h + 'px');
+  if (!on) setTimeout(() => !ov && app.style.removeProperty('--dh'), 320);
+  $('sheet').scrollTop = on ? 0 : $('sheet').scrollHeight;
+  if (!on) requestAnimationFrame(() => { $('sheet').scrollTop = $('sheet').scrollHeight; });
+}
+{
+  const sh = $('sheet'), dist = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  let d0 = 0;
+  sh.addEventListener('touchstart', (e) => { d0 = e.touches.length === 2 ? dist(e) : 0; }, { passive: true });
+  sh.addEventListener('touchmove', (e) => {
+    if (!d0 || e.touches.length !== 2) return;
+    const r = dist(e) / d0;
+    if (r < 0.8 && !ov) { setOv(true); d0 = 0; } else if (r > 1.25 && ov) { setOv(false); d0 = 0; }
+  }, { passive: true });
+  sh.addEventListener('click', (e) => { if (ov) { e.stopPropagation(); e.preventDefault(); setOv(false); } }, true);
+  $('ovBack').onclick = () => setOv(false);
+  for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault()); // iOS pinch-zoom
 }
 
 render();
