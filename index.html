@@ -24,6 +24,11 @@ button:disabled{opacity:.4}
 .score b{display:block;font-size:56px;line-height:1.1}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 #kb .kb2,#kb .kb4{display:grid;gap:8px;margin-top:8px}#kb .kb2{grid-template-columns:1fr 1fr}#kb .kb4{grid-template-columns:1fr 1fr}#kb .kb2 button,#kb .kb4 button{margin:0}#kb .kb4 small{display:block;font-size:13px;color:#555}#kb [hidden]{display:none}
+#deal{text-align:center;margin:10px 0 0}#deal .seats{direction:ltr;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,40px);gap:4px;justify-content:center;align-items:center}
+#deal button{min-height:36px;padding:0 4px;font-size:14px;border-radius:18px}#deal button[data-seat="2"]{grid-column:2}#deal button[data-seat="3"]{grid-column:1;grid-row:2}#deal button[data-seat="1"]{grid-column:3;grid-row:2}#deal button[data-seat="0"]{grid-column:2;grid-row:3}
+#deal button.on{background:#14532d;color:#fff;border-color:#14532d}#deal button.pick{border:2px dashed #14532d}
+#arrow{grid-column:2;grid-row:2;font-size:30px;font-weight:700;color:#14532d;transition:transform .45s cubic-bezier(.4,0,.2,1)}#arrow.off{opacity:.25}
+#dealMsg{font-size:14px;color:#555;margin:4px 0 0;min-height:1.2em}
 #hist li.tap{cursor:pointer;text-decoration:underline dotted}
 .chip.on{background:#14532d;color:#fff;border-color:#14532d}
 .inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -44,6 +49,7 @@ dialog button,dialog select{display:block;width:100%;margin-top:10px}
 <main>
 <header><button id="gear" aria-label="settings">&#9881;</button></header>
 <div class="score"><div><span id="lblNous"></span><b id="scoreNous">0</b></div><div><span id="lblEux"></span><b id="scoreEux">0</b></div></div>
+<div id="deal"><div class="seats"><button data-seat="2"></button><button data-seat="3"></button><span id="arrow">&#8595;</span><button data-seat="1"></button><button data-seat="0"></button></div><p id="dealMsg"></p></div>
 <div id="dzLine" hidden></div>
 <div id="banner" hidden></div>
 <h3 id="ctLabel"></h3>

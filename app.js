@@ -70,6 +70,7 @@ function render() {
   $('undo').textContent = s.undo; $('tisa').textContent = s.tisa;
   $('tisa').disabled = !!w || !!state.tisa;
   $('kabta').textContent = s.kabta; $('kabta').disabled = !!w;
+  renderDeal(s, w);
   $('newm').textContent = mode === 'dozen' && w && !dzw ? s.nextMatch : s.newMatch;
   $('modeL').textContent = s.modeL; $('dzReset').textContent = s.dzReset; $('dzReset').hidden = mode !== 'dozen';
   $('mode').replaceChildren(new Option(s.modeCent, 'cent', false, mode !== 'dozen'), new Option(s.modeDozen, 'dozen', false, mode === 'dozen'));
@@ -166,7 +167,7 @@ $('newm').onclick = (e) => {
   const w = winner(state);
   if (mode === 'dozen' && w && !dozenWinner(dz)) return advance();
   // finished: start at once; mid-game: confirm in a centred dialog
-  if (w || !state.rounds.length) { state = fresh(); return render(); }
+  if (w || !state.rounds.length) { state = w ? after(w) : fresh(); return render(); }
   const s = t();
   $('cfT').textContent = s.newMatch + (s.dir === 'rtl' ? '؟' : '?'); $('cfMsg').textContent = s.confirmNew;
   $('cfYes').textContent = s.yesNew; $('cfNo').textContent = s.cancel;
@@ -181,7 +182,7 @@ function advance() {
   if (ts && w !== ts.team && ts.type === 'p7') return askP7(ts.team); // scorer chooses +6/+0 or +7/+1
   prev = { state, dz };
   dz = ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team)) : recordWin(dz, w);
-  state = fresh(); msg = t().wins(w); render();
+  state = after(w); msg = t().wins(w); render();
 }
 $('tisa').onclick = () => (mode === 'dozen' && !tisaAsked ? askTisaRules() : $('pick').showModal());
 // first tisa in the dozen: rule, then continue or stop; saved to settings
@@ -201,7 +202,7 @@ function askTisaRules() {
 function tisaBy(team) {
   $('pick').close();
   if (mode !== 'dozen') return centTisa(team);
-  if (!tisaCont) { prev = { state, dz }; dz = applyDelta(dz, team, tisaDelta(tisaType, null)); state = fresh(); }
+  if (!tisaCont) { prev = { state, dz }; dz = applyDelta(dz, team, tisaDelta(tisaType, null)); state = after(team); }
   else state = { ...state, tisa: { team, type: tisaType, at: state.rounds.length } };
   render();
 }
@@ -237,7 +238,7 @@ $('pickEux').onclick = () => tisaBy('eux');
 function askP7(maker) {
   const s = t(), m = s[maker], o = s[other(maker)];
   $('p7T').textContent = s.p7Q(m); $('p7A').textContent = s.p7A(m, o); $('p7B').textContent = s.p7B(m, o);
-  const pick = (c) => { prev = { state, dz }; dz = applyDelta(dz, maker, tisaDelta('p7', false, c)); state = fresh(); $('p7').close(); render(); };
+  const pick = (c) => { prev = { state, dz }; dz = applyDelta(dz, maker, tisaDelta('p7', false, c)); state = after(other(maker)); $('p7').close(); render(); };
   $('p7A').onclick = () => pick('a'); $('p7B').onclick = () => pick('b');
   $('p7').showModal();
 }
@@ -245,6 +246,31 @@ $('pickCancel').onclick = () => $('pick').close();
 $('gear').onclick = () => $('set').showModal();
 $('setClose').onclick = () => $('set').close();
 $('lang').onchange = (e) => { lang = e.target.value; render(); };
+// Dealer arrow. Seats on screen: 0 bottom (the scorer, نحن), 1 right (هومه), 2 top (نحن), 3 left (هومه).
+// The deal passes to the right after every round: bottom -> right -> top -> left.
+// state.deal = seat that dealt round 1; state.after = winner of the last hundred (they choose the dealer).
+const SEAT_TEAM = ['nous', 'eux', 'nous', 'eux'];
+const after = (w) => ({ ...fresh(), after: w });
+function renderDeal(s, w) {
+  const set = state.deal != null, n = state.rounds.length;
+  const cur = set ? (state.deal + n) % 4 : null;
+  const choosing = !set && state.after && !n; // the winners pick which of them deals
+  for (const b of $('deal').querySelectorAll('button')) {
+    const seat = Number(b.dataset.seat);
+    b.textContent = s[SEAT_TEAM[seat]];
+    b.className = seat === cur ? 'on' : choosing && SEAT_TEAM[seat] === state.after ? 'pick' : '';
+    b.disabled = !!w || (choosing && SEAT_TEAM[seat] !== state.after);
+  }
+  // keep turning the same way: one quarter turn per round
+  $('arrow').style.transform = `rotate(${set ? -90 * (state.deal + n) : 0}deg)`;
+  $('arrow').className = set ? '' : 'off';
+  $('dealMsg').textContent = w ? '' : set ? s.dealNow : choosing ? s.dealWin(s[state.after]) : s.dealQ;
+}
+for (const b of $('deal').querySelectorAll('button')) {
+  // tap a seat: that player deals now (also fixes a mistake mid-hundred)
+  b.onclick = () => { state = { ...state, deal: (((Number(b.dataset.seat) - state.rounds.length) % 4) + 4) % 4 }; render(); };
+}
+
 // kreek change applies to the current match too
 const setKreek = () => { state = { ...state, kreek: kreek(), dbb: dbbFlag(), c50: c50On && black() }; render(); };
 $('kreekOn').onchange = (e) => { kreekOn = e.target.checked; setKreek(); };
