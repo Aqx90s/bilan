@@ -136,7 +136,7 @@ function render() {
   $('msg').innerHTML = note ? WARN : ''; $('msg').append(note);
   const dzw = mode === 'dozen' && dozenWinner(dz);
   $('ovBack').textContent = s.ovBack; $('sheet').setAttribute('aria-label', s.ovAria);
-  $('modeBtn').textContent = dzw ? s.dzWins(s[dzw]) : mode === 'dozen' ? s.dzTo12 : `${s.hundredT} ${s.centTo100}`; $('modeBtn').classList.toggle('dw', !!dzw);
+  $('modeBtn').textContent = dzw ? s.dzWins(s[dzw]) : mode === 'dozen' ? s.modeDzT : s.modeCentT; $('modeBtn').classList.toggle('dw', !!dzw);
   $('dzA').hidden = $('dzB').hidden = mode !== 'dozen';
   $('dzA').textContent = dz.nous; $('dzB').textContent = dz.eux; $('modeBtn').setAttribute('aria-label', (mode === 'dozen' ? s.dzAria(dz.nous, dz.eux) + ' — ' : '') + s.modeQ);
   renderSheet(s, w, pend);
