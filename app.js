@@ -16,7 +16,9 @@ let tisaType = saved?.tisaType ?? 'p2m2', tisaCont = saved?.tisaCont ?? true;
 // dbbOn2: the old default was off, start everyone on the new default
 let dbbOn = saved?.dbbOn2 ?? true, c50On = saved?.c50On ?? true;
 const black = () => kreek() === 0;
-const fresh = () => newMatch(kreek(), dbbOn && black(), c50On && black());
+// DBB: always possible in the dozen; in the hundred only without kreek
+const dbbFlag = () => dbbOn && (mode === 'dozen' || black());
+const fresh = () => newMatch(kreek(), dbbFlag(), c50On && black());
 let prev = null; // last finished hundred in the dozen, for undo
 if (!saved?.state) state = fresh();
 let contract = null, coinche = false, msg = '';
@@ -85,7 +87,7 @@ function render() {
   $('tisaTypeL').textContent = s.tisaTypeL; $('tisaTypeL').hidden = $('tisaType').hidden = mode !== 'dozen';
   $('tisaType').replaceChildren(new Option(s.p2m2, 'p2m2', false, tisaType === 'p2m2'), new Option(s.p7, 'p7', false, tisaType === 'p7'));
   $('tisaContL').textContent = mode === 'dozen' ? s.tisaContDozen : s.tisaContCent; $('tisaCont').checked = tisaCont;
-  $('dbbL').textContent = s.dbb + s.dbbNote; $('dbbOn').checked = dbbOn;
+  $('dbbL').textContent = s.dbb + s.dbbNote2; $('dbbOn').checked = dbbOn;
   $('c50L').textContent = s.c50 + s.dbbNote; $('c50On').checked = c50On;
   $('lang').replaceChildren(...Object.entries(STRINGS).map(([k, v]) => new Option(v.name, k, false, k === lang)));
   persist();
@@ -155,7 +157,7 @@ $('gear').onclick = () => $('set').showModal();
 $('setClose').onclick = () => $('set').close();
 $('lang').onchange = (e) => { lang = e.target.value; render(); };
 // kreek change applies to the current match too
-const setKreek = () => { state = { ...state, kreek: kreek(), dbb: dbbOn && black(), c50: c50On && black() }; render(); };
+const setKreek = () => { state = { ...state, kreek: kreek(), dbb: dbbFlag(), c50: c50On && black() }; render(); };
 $('kreekOn').onchange = (e) => { kreekOn = e.target.checked; setKreek(); };
 $('kreekVal').onchange = (e) => { const v = Number(e.target.value); if (Number.isInteger(v) && v >= 0 && v < 100) kreekVal = v; setKreek(); };
 

@@ -144,3 +144,18 @@ console.log('tisa and dbb checks passed');
   assert.equal(L.winner(k), null);
   console.log('50 rule checks passed');
 }
+
+// kreek lost after two zero rounds at the start
+{
+  let m = L.newMatch(26, false);
+  m = L.addRound(m, { nous: 16, eux: 0 }).state;
+  m = L.addRound(m, { nous: 26, eux: 0 }).state;
+  assert.deepEqual(L.totals(m), { nous: 26 + 42, eux: 0 });
+  m = L.addRound(m, { nous: 15, eux: 1 }).state;
+  assert.deepEqual(L.totals(m), { nous: 26 + 57, eux: 1 });
+  let n = L.newMatch(26, false);
+  n = L.addRound(n, { nous: 15, eux: 1 }).state;           // eux used its kreek
+  n = L.addRound(L.addRound(n, { nous: 16, eux: 0 }).state, { nous: 16, eux: 0 }).state;
+  assert.deepEqual(L.totals(n), { nous: 26 + 47, eux: 27 });
+  console.log('kreek loss checks passed');
+}

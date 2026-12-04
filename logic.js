@@ -61,7 +61,7 @@ export const other = (team) => (team === 'nous' ? 'eux' : 'nous');
 
 export function c50Loser(state) {
   if (!state.c50) return null;
-  const t = { nous: state.kreek || 0, eux: state.kreek || 0 };
+  const t = { nous: 0, eux: 0 }; // c50 only runs without kreek
   for (const r of state.rounds) {
     t.nous += r.nous; t.eux += r.eux;
     const sum = r.nous + r.eux, victim = r.nous === 0 ? 'nous' : r.eux === 0 ? 'eux' : null;
@@ -73,13 +73,17 @@ export function c50Loser(state) {
 export function dbbLoser(state) {
   const [a, b] = state.rounds;
   if (!state.dbb || !b) return null;
-  return a.nous === 0 && b.nous === 0 ? 'nous' : a.eux === 0 && b.eux === 0 ? 'eux' : null;
+  return zeroStart(state, 'nous') ? 'nous' : zeroStart(state, 'eux') ? 'eux' : null;
 }
 
+// A team with 0 in both of the first two rounds never used its kreek: it loses it.
+export const zeroStart = (state, team) => state.rounds.length >= 2 && state.rounds[0][team] === 0 && state.rounds[1][team] === 0;
+
 export function totals(state) {
+  const k = (team) => (zeroStart(state, team) ? 0 : state.kreek || 0);
   return state.rounds.reduce(
     (t, r) => ({ nous: t.nous + r.nous, eux: t.eux + r.eux }),
-    { nous: state.kreek || 0, eux: state.kreek || 0 }
+    { nous: k('nous'), eux: k('eux') }
   );
 }
 
