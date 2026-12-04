@@ -26,7 +26,7 @@ export const STRINGS = {
     dozen: 'الدزينة', nextMatch: 'المية التالية', dzReset: 'بدء دزينة جديدة من 0 - 0', dzWins: (t) => `فاز ${t} بالدزينة!`,
     tribes: 'القبائل', suit: 'القبائل ♠ ♥ ♦ ♣', santou: 'صان / تو',
     askContract: 'ما الضمانة؟',
-    points: 'النقاط', save: 'حفظ الجولة', rounds: 'الجولات', noRounds: 'لا جولات بعد',
+    points: 'النقاط', save: 'سجّل', rounds: 'الجولات', noRounds: 'لا جولات بعد',
     round: 'جولة', undo: 'تراجع', newMatch: 'مباراة جديدة',
     cancel: 'إلغاء', settings: 'الإعدادات', language: 'اللغة', close: 'إغلاق',
     wins: (k) => (k === 'nous' ? 'جبنا المية!' : 'جابو المية!'), target: 'المية',
