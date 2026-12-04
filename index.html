@@ -23,6 +23,7 @@ button:disabled{opacity:.4}
 .score div{background:#fff;border-radius:14px;padding:12px}
 .score b{display:block;font-size:56px;line-height:1.1}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#kb .kb2,#kb .kb4{display:grid;gap:8px;margin-top:8px}#kb .kb2{grid-template-columns:1fr 1fr}#kb .kb4{grid-template-columns:1fr 1fr}#kb .kb2 button,#kb .kb4 button{margin:0}#kb .kb4 small{display:block;font-size:13px;color:#555}#kb [hidden]{display:none}
 #hist li.tap{cursor:pointer;text-decoration:underline dotted}
 .chip.on{background:#14532d;color:#fff;border-color:#14532d}
 .inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -53,12 +54,13 @@ dialog button,dialog select{display:block;width:100%;margin-top:10px}
 </div>
 <div id="msg" role="status"></div>
 <button id="save"></button>
-<div class="row"><button id="undo"></button><button id="tisa"></button><button id="newm"></button></div>
+<div class="row"><button id="undo"></button><button id="tisa"></button><button id="kabta"></button><button id="newm"></button></div>
 <h3 id="histT"></h3>
 <ul id="hist"></ul>
 </main>
 <dialog id="pick"><b id="pickT"></b><button id="pickNous"></button><button id="pickEux"></button><button id="pickCancel"></button></dialog>
 <dialog id="ask"><b id="askT"></b><button id="askSuit"></button><button id="askSan"></button><button id="askCancel"></button></dialog>
+<dialog id="kb"><b id="kbT"></b><div id="kbTeams" class="kb2"></div><b id="kbT2" hidden style="display:block;margin-top:16px"></b><div id="kbOpts" class="kb4" hidden></div><button id="kbCancel"></button></dialog>
 <dialog id="cf"><b id="cfT"></b><p id="cfMsg" style="font-size:15px;color:#666;margin:6px 0 0"></p><button id="cfYes"></button><button id="cfNo"></button></dialog>
 <dialog id="pts"><b id="ptsT"></b><div id="ptsB"></div><button id="ptsCancel"></button></dialog>
 <dialog id="p7"><b id="p7T"></b><button id="p7A"></button><button id="p7B"></button></dialog>

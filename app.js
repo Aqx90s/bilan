@@ -69,6 +69,7 @@ function render() {
   $('dzLine').textContent = dzw ? s.dzWins(s[dzw]) : `${s.dozen}: ${s.nous} ${dz.nous} - ${dz.eux} ${s.eux}`;
   $('undo').textContent = s.undo; $('tisa').textContent = s.tisa;
   $('tisa').disabled = !!w || !!state.tisa;
+  $('kabta').textContent = s.kabta; $('kabta').disabled = !!w;
   $('newm').textContent = mode === 'dozen' && w && !dzw ? s.nextMatch : s.newMatch;
   $('modeL').textContent = s.modeL; $('dzReset').textContent = s.dzReset; $('dzReset').hidden = mode !== 'dozen';
   $('mode').replaceChildren(new Option(s.modeCent, 'cent', false, mode !== 'dozen'), new Option(s.modeDozen, 'dozen', false, mode === 'dozen'));
@@ -117,10 +118,40 @@ function save(c) {
   const coinche = r.nous + r.eux === 32 || r.nous + r.eux === 52; // the total tells a coinche
   const o = addRound(state, { ...r, contract: c, coinche });
   if (o.error) { msg = o.error === 'capot' ? t().capotMsg(o.sum) : o.error === 'sum' ? t().sumMsg(o.sum, o.valid) : ''; return render(); }
-  state = o.state; msg = ''; $('nous').value = $('eux').value = '';
+  done(o.state);
+}
+function done(st) {
+  state = st; msg = ''; $('nous').value = $('eux').value = '';
   if (mode === 'dozen' && winner(state)) return advance(); // dozen moves on at once
   render();
 }
+
+// كبطة button: tap 1 = which team took it (can be changed), tap 2 = the contract, which saves the round.
+const CAPOTS = [['suit', false, 25], ['santou', false, 35], ['suit', true, 32], ['santou', true, 52]];
+function kbTeam(team) {
+  const s = t();
+  [...$('kbTeams').children].forEach((b) => b.classList.toggle('on', b.dataset.team === team));
+  $('kbT2').textContent = s.kbOpt; $('kbT2').hidden = $('kbOpts').hidden = false;
+  $('kbOpts').replaceChildren(...CAPOTS.map(([c, co, p]) => {
+    const b = document.createElement('button');
+    b.innerHTML = `<b>${p}</b><small>${c === 'suit' ? s.tribes : s[c]}${co ? ' + ' + s.coinche : ''}</small>`;
+    b.onclick = () => {
+      $('kb').close();
+      const o = addRound(state, { nous: team === 'nous' ? p : 0, eux: team === 'eux' ? p : 0, contract: c, coinche: co, capot: true });
+      if (!o.error) done(o.state);
+    };
+    return b;
+  }));
+}
+$('kabta').onclick = () => {
+  const s = t();
+  $('kbT').textContent = s.kbQ; $('kbCancel').textContent = s.cancel;
+  $('kbTeams').replaceChildren(...['nous', 'eux'].map((team) => Object.assign(document.createElement('button'), { className: 'chip', textContent: s[team], onclick: () => kbTeam(team) })));
+  [...$('kbTeams').children].forEach((b, i) => (b.dataset.team = ['nous', 'eux'][i]));
+  $('kbT2').hidden = $('kbOpts').hidden = true;
+  $('kb').showModal();
+};
+$('kbCancel').onclick = () => $('kb').close();
 $('save').onclick = () => save(contract);
 $('askSuit').onclick = () => { $('ask').close(); save('suit'); };
 $('askSan').onclick = () => { $('ask').close(); save('santou'); };
