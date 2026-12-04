@@ -76,11 +76,13 @@ function renderSheet(s, w, pend) {
     const out = [], n = st.rounds.length, off = st.kreek > 0 ? 1 : 0;
     const row = (t, mid, cur, i) => {
       const tap = live && i != null && capotMarkable(st.rounds[i]);
-      return `<div class="r${cur ? ' cur' : live ? '' : ' past'}${tap ? ' tap' : ''}"${tap ? ` data-i="${i}" role="button" tabindex="0" aria-label="${esc(s.tapCapot)}"` : ''}><div><span class="n">${t.nous}</span></div>${mid}<div><span class="n">${t.eux}</span></div></div>`;
+      const v = (k) => `<div><span class="n${t[k] ? '' : ' z'}">${t[k]}</span></div>`;
+      return `<div class="r${cur ? ' cur' : live ? '' : ' past'}${tap ? ' tap' : ''}"${tap ? ` data-i="${i}" role="button" tabindex="0" aria-label="${esc(s.tapCapot)}"` : ''}>${v('nous')}${mid}${v('eux')}</div>`;
     };
-    if (off) out.push(row(totals({ ...st, rounds: [] }), '<div></div>', false));
-    st.rounds.forEach((r, i) => out.push(row(totals({ ...st, rounds: st.rounds.slice(0, i + 1) }), tag(r), false, i)));
-    if (live && n) out[out.length - 1] = out[out.length - 1].replace('class="r', 'class="r cur');
+    // each row = the points that round brought (the kreek row = the starting points)
+    let p = totals({ ...st, rounds: [] });
+    if (off) out.push(row(p, '<div></div>', false));
+    st.rounds.forEach((r, i) => { const c = totals({ ...st, rounds: st.rounds.slice(0, i + 1) }); out.push(row({ nous: c.nous - p.nous, eux: c.eux - p.eux }, tag(r), false, i)); p = c; });
     return [out, off];
   };
   const dzm = mode === 'dozen', hist = dzm ? dz.hist || [] : [];
@@ -88,14 +90,15 @@ function renderSheet(s, w, pend) {
   const wc = (team) => team === 'nous' ? ' wA' : team === 'eux' ? ' wB' : '';
   const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
   let html = hist.map((h, i) => {
-    const [rows] = rowsOf(h, false), p = i ? hist[i - 1].tally : { nous: 0, eux: 0 };
+    const [rows] = rowsOf(h, false), p = i ? hist[i - 1].tally : { nous: 0, eux: 0 }, ft = totals(h);
     const dA = h.tally.nous - p.nous, dB = h.tally.eux - p.eux;
     // a تيسة (or anything but a plain +1 to the winner) changed the dozen: show it in red between two pen lines
     const plain = dA + dB === 1 && (h.winner === 'nous' ? dA : dB) === 1;
     const dl = plain ? '' : `<div class="r dl"><div><span class="n" dir="ltr">${sg(dA)}</span></div><div class="tag">${esc(s.tisa)}</div><div><span class="n" dir="ltr">${sg(dB)}</span></div></div><div class="hsep" aria-hidden="true">${PEN}</div>`;
-    return `<section class="past${wc(h.winner)}">${hn(i)}${rows.join('')}<div class="hsep" aria-hidden="true">${PEN}</div>${dl}</section>`;
+    return `<section class="past${wc(h.winner)}">${hn(i)}${rows.join('')}<div class="hsep" aria-hidden="true">${PEN}</div><div class="r ft"><div><span class="n">${ft.nous}</span></div><div></div><div><span class="n">${ft.eux}</span></div></div>${dl ? '<div class="hsep" aria-hidden="true">' + PEN + '</div>' + dl : ''}</section>`;
   }).join('');
   const [rows, off] = rowsOf(state, true), n = state.rounds.length;
+  if (n || off) rows.push(`<div class="hsep" aria-hidden="true">${PEN}</div>`);
   if (pend) {
     rows.splice(Math.min(state.tisa.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(s.tisaPending(s[state.tisa.team]))}</div>`);
   }
@@ -126,6 +129,7 @@ function render() {
     return b;
   }));
   $('save').textContent = s.save; $('save').disabled = !!w;
+  $('sum').hidden = !state.rounds.length && !state.kreek; $('sumA').textContent = tot.nous; $('sumB').textContent = tot.eux; $('sumL').textContent = s.total; $('sumNL').textContent = s.nous; $('sumEL').textContent = s.eux;
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
   const pend = !w && state.tisa;
   const note = msg || (tie ? s.tie : '');

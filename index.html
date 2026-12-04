@@ -53,7 +53,11 @@ svg.i{width:20px;height:20px;flex:none}
 .sheet::-webkit-scrollbar{display:none}
 .r{display:grid;grid-template-columns:1fr 44px 1fr;height:var(--line);align-items:end;text-align:center}
 .n{font-family:var(--font-num);font-weight:700;font-size:30px;line-height:1;padding-bottom:6px;color:var(--ink-soft)}
-.r.cur{height:calc(var(--line)*3)}.r.cur .n{font-size:clamp(64px,25vw,96px);color:var(--ink);padding-bottom:4px;white-space:nowrap}
+.n.z{opacity:.4}.r.ft .n{color:var(--ink)}
+/* the box = the current score of the hundred, right above the inputs */
+.sum{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:64px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--ink) 40%,var(--edge));background:color-mix(in srgb,var(--ink) 9%,var(--card));text-align:center}
+.sum>div{display:flex;align-items:baseline;justify-content:center;gap:8px}.sum b{font-family:var(--font-num);font-weight:700;font-size:40px;line-height:1}.sum b.a{color:var(--tA)}.sum b.b{color:var(--tB-deep)}
+.sum small,.sum>span{font-size:13px;font-weight:600;color:var(--muted)}
 .tag{align-self:center;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:600;color:var(--muted);line-height:1.1;white-space:nowrap}
 .tag svg{width:16px;height:16px}
 .tag svg.qd{width:15px;height:20px;--q-bg:var(--paper);--q-edge:var(--muted)}
@@ -194,6 +198,7 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 <div class="sheet" id="sheet" role="region"><div class="sin" id="sin"></div></div>
 <button class="ovback" id="ovBack" type="button" hidden></button>
 <div class="dock">
+<div class="sum" id="sum" hidden><div><small id="sumNL"></small><b class="a" id="sumA"></b></div><span id="sumL"></span><div><b class="b" id="sumB"></b><small id="sumEL"></small></div></div>
 <div class="chips" role="group" id="cbtns"></div>
 <div class="ins">
 <form class="one fld a"><label for="nous" id="inNousL"></label><input id="nous" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="0"></form>
