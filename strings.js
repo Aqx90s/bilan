@@ -3,7 +3,7 @@ export const STRINGS = {
   ar: {
     dir: 'rtl', name: 'العربية',
     nous: 'نحن', eux: 'هومه',
-    seats: ['أنت', 'على يمينك', 'المقابل', 'على يسارك'], deals: 'يقسم', dealAsk: 'من يقسم؟', dealFirstQ: 'من يقسم أولًا؟', dealFirstP: 'اختر مكان القاسم؛ ثم يدور الدور على اليمين.', dealWinQ: 'أيكما قسم؟', hundredN: (n) => `المية ${n}`, hundredT: 'المية', dzTo12: 'الدزينة إلى 12', dzAria: (a, b) => `الدزينة: نحن ${a}، هومه ${b}`, nextHundred: (n) => `المية ${n} — اكتب أول جولة`, ovBack: 'رجوع', ovAria: 'الورقة: اضغط بإصبعين للتصغير ورؤية كل الميات', emptyT: 'لا جولات بعد', emptyP: 'اختر الضمانة واكتب نقاط فريق واحد؛ نكمل الباقي.', tapCapot: 'المس لتحديد كبطة', tribesTag: 'القبائل',
+    seats: ['أنت', 'على يمينك', 'المقابل', 'على يسارك'], deals: 'يقسم', dealAsk: 'من يقسم؟', dealFirstQ: 'من يقسم أولًا؟', dealFirstP: 'اختر مكان القاسم؛ ثم يدور الدور على اليمين.', dealWinQ: 'أيكما قسم؟', hundredN: (n) => `المية ${n}`, hundredT: 'المية', dzTo12: 'الدزينة إلى 12', centTo100: 'إلى 100', dzAria: (a, b) => `الدزينة: نحن ${a}، هومه ${b}`, nextHundred: (n) => `المية ${n} — اكتب أول جولة`, ovBack: 'رجوع', ovAria: 'الورقة: اضغط بإصبعين للتصغير ورؤية كل الميات', emptyT: 'لا جولات بعد', emptyP: 'اختر الضمانة واكتب نقاط فريق واحد؛ نكمل الباقي.', tapCapot: 'المس لتحديد كبطة', tribesTag: 'القبائل',
     contract: 'الضمانة', none: 'بلا ضمانة', coinche: 'كوينس',
     bik: 'بيك', kir: 'كير', karo: 'كارو', trf: 'ترف', san: 'صان', tou: 'تو',
     tisa: 'تيسة', tisaPick: 'من جاء بالتيسة؟', tisaPending: (t) => `تيسة لـ ${t}: البلان مستمر.`,
@@ -39,7 +39,7 @@ export const STRINGS = {
   fr: {
     dir: 'ltr', name: 'Français',
     nous: 'Nous', eux: 'Eux',
-    seats: ['Vous', 'À votre droite', 'En face', 'À votre gauche'], deals: 'Distribue', dealAsk: 'Qui distribue ?', dealFirstQ: 'Qui distribue en premier ?', dealFirstP: 'Choisissez la place du donneur ; le tour passe à droite.', dealWinQ: 'Lequel de vous a distribué ?', hundredN: (n) => `Cent ${n}`, hundredT: 'Cent', dzTo12: 'Douzaine à 12', dzAria: (a, b) => `Douzaine : nous ${a}, eux ${b}`, nextHundred: (n) => `Manche ${n} — saisis le premier tour`, ovBack: 'Retour', ovAria: 'Feuille : pince à deux doigts pour tout voir', emptyT: 'Aucune manche', emptyP: 'Choisissez le contrat et saisissez le score d’une équipe ; on complète le reste.', tapCapot: 'Touchez pour marquer capot', tribesTag: 'Couleurs',
+    seats: ['Vous', 'À votre droite', 'En face', 'À votre gauche'], deals: 'Distribue', dealAsk: 'Qui distribue ?', dealFirstQ: 'Qui distribue en premier ?', dealFirstP: 'Choisissez la place du donneur ; le tour passe à droite.', dealWinQ: 'Lequel de vous a distribué ?', hundredN: (n) => `Cent ${n}`, hundredT: 'Cent', dzTo12: 'Douzaine à 12', centTo100: 'jusqu’à 100', dzAria: (a, b) => `Douzaine : nous ${a}, eux ${b}`, nextHundred: (n) => `Manche ${n} — saisis le premier tour`, ovBack: 'Retour', ovAria: 'Feuille : pince à deux doigts pour tout voir', emptyT: 'Aucune manche', emptyP: 'Choisissez le contrat et saisissez le score d’une équipe ; on complète le reste.', tapCapot: 'Touchez pour marquer capot', tribesTag: 'Couleurs',
     contract: 'Contrat', none: 'Sans contrat', coinche: 'Coinche',
     bik: 'Pique', kir: 'Coeur', karo: 'Carreau', trf: 'Trèfle', san: 'Sans atout', tou: 'Tout atout',
     tisa: 'Tisa', tisaPick: 'Qui a fait la tisa ?', tisaPending: (t) => `Tisa pour ${t} : la partie continue.`,
@@ -75,7 +75,7 @@ export const STRINGS = {
   en: {
     dir: 'ltr', name: 'English',
     nous: 'Us', eux: 'Them',
-    seats: ['You', 'On your right', 'Opposite', 'On your left'], deals: 'Deals', dealAsk: 'Who deals?', dealFirstQ: 'Who deals first?', dealFirstP: 'Pick the dealer’s seat; the deal then passes to the right.', dealWinQ: 'Which of you dealt?', hundredN: (n) => `Hundred ${n}`, hundredT: 'Hundred', dzTo12: 'Dozen to 12', dzAria: (a, b) => `Dozen: us ${a}, them ${b}`, nextHundred: (n) => `Hundred ${n} — enter the first round`, ovBack: 'Back', ovAria: 'Score sheet: pinch with two fingers to see all hundreds', emptyT: 'No rounds yet', emptyP: 'Pick the contract and type one team’s score; we fill in the rest.', tapCapot: 'Tap to mark capot', tribesTag: 'Suits',
+    seats: ['You', 'On your right', 'Opposite', 'On your left'], deals: 'Deals', dealAsk: 'Who deals?', dealFirstQ: 'Who deals first?', dealFirstP: 'Pick the dealer’s seat; the deal then passes to the right.', dealWinQ: 'Which of you dealt?', hundredN: (n) => `Hundred ${n}`, hundredT: 'Hundred', dzTo12: 'Dozen to 12', centTo100: 'to 100', dzAria: (a, b) => `Dozen: us ${a}, them ${b}`, nextHundred: (n) => `Hundred ${n} — enter the first round`, ovBack: 'Back', ovAria: 'Score sheet: pinch with two fingers to see all hundreds', emptyT: 'No rounds yet', emptyP: 'Pick the contract and type one team’s score; we fill in the rest.', tapCapot: 'Tap to mark capot', tribesTag: 'Suits',
     contract: 'Contract', none: 'No contract', coinche: 'Coinche',
     bik: 'Spades', kir: 'Hearts', karo: 'Diamonds', trf: 'Clubs', san: 'No trump', tou: 'All trump',
     tisa: 'Tisa', tisaPick: 'Who made the tisa?', tisaPending: (t) => `Tisa for ${t}: the game continues.`,

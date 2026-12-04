@@ -111,7 +111,7 @@ function render() {
   const dzw = mode === 'dozen' && dozenWinner(dz);
   $('ovBack').textContent = s.ovBack; $('sheet').setAttribute('aria-label', s.ovAria);
   $('ttl').textContent = mode === 'dozen' ? s.hundredN((dz.n || 0) + 1) : s.hundredT;
-  $('sub').textContent = dzw ? s.dzWins(s[dzw]) : mode === 'dozen' ? s.dzTo12 : ''; $('sub').className = dzw ? 'dw' : '';
+  $('sub').textContent = dzw ? s.dzWins(s[dzw]) : mode === 'dozen' ? s.dzTo12 : s.centTo100; $('sub').className = dzw ? 'dw' : '';
   $('dzLine').hidden = mode !== 'dozen';
   $('dzLine').innerHTML = `<span class="ta">${dz.nous}</span><i>-</i><span class="tb">${dz.eux}</span>`; $('dzLine').setAttribute('aria-label', s.dzAria(dz.nous, dz.eux));
   renderSheet(s, w, pend);
@@ -296,7 +296,8 @@ const after = (w) => ({ ...fresh(), after: w });
 const curSeat = () => (state.deal != null ? (((state.deal + state.rounds.length) % 4) + 4) % 4 : null);
 function renderDeal(s, w) {
   const cur = curSeat(), btn = $('dealBtn'), key = cur == null ? '' : SEATS[cur];
-  const label = cur == null ? `<b>${esc(s.dealAsk)}</b>` : `${esc(s.deals)}<b>${esc(s.seats[cur])}</b>`;
+  const label = `<b>${esc(cur == null ? s.dealAsk : s.deals)}</b>`; // the compass shows who; no seat name
+  btn.setAttribute('aria-label', cur == null ? s.dealAsk : `${s.deals}: ${s.seats[cur]}`);
   btn.disabled = !!w;
   if (btn.dataset.seat === key && btn.firstChild) return void (btn.lastChild.innerHTML = label);
   const svg = btn.querySelector('.compass');
@@ -340,6 +341,11 @@ function choose(title, note, yes, no, onYes, onNo) {
   $('cf').showModal();
 }
 // Switching hundred <-> dozen is a big change: ask about the old dozen, then the unfinished hundred.
+// header mode button: choose المية or الدزينة (same questions as in settings)
+$('modeBtn').onclick = () => {
+  const s = t(), go = (m) => () => { if (m !== mode) { $('mode').value = m; $('mode').onchange({ target: { value: m } }); } };
+  choose(s.modeQ, '', s.modeDozen, s.modeCent, go('dozen'), go('cent'));
+};
 $('mode').onchange = (e) => {
   mode = e.target.value; prev = null; $('set').close();
   const s = t(), line = (a) => `${s.nous} ${a.nous} - ${a.eux} ${s.eux}`;

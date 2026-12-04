@@ -34,14 +34,16 @@ svg.i{width:20px;height:20px;flex:none}
 .mk-d{display:none}[data-theme=night] .mk-d{display:inline}[data-theme=night] .mk-l{display:none}
 /* header */
 .hdr{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 14px 4px}
-.deal{display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:14px;border:1.5px solid var(--edge);background:var(--card);text-align:start}
+.hdr .sp{flex:1}
+.deal,.mode{width:128px;height:58px;flex:none}.mode{border-radius:14px;border:1.5px solid var(--edge);background:var(--card);padding:0 10px;text-align:center}
+.deal{display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 9px 3px 3px;border-radius:14px;border:1.5px solid var(--edge);background:var(--card);text-align:start}
 .deal span{font-size:12px;line-height:1.25;color:var(--muted)}.deal span b{display:block;font-size:14px;color:var(--text);font-weight:600}
 .compass .ind{transition:transform .34s var(--ease-out),opacity .34s var(--ease-out)}
-.hdr .t{flex:1;line-height:1.2;min-width:0}.hdr .t b{display:block;font-size:17px;font-weight:600}.hdr .t span{font-size:13px;color:var(--muted);white-space:nowrap}.hdr .t span.dw{color:var(--ink);font-weight:600}
-.tally{font-family:Kalam;font-weight:700;font-size:30px;color:var(--ink);display:flex;gap:.3em;align-items:baseline}
+.hdr .t{line-height:1.2;min-width:0}.hdr .t b{display:block;font-size:17px;font-weight:600}.hdr .t span{font-size:13px;color:var(--muted);white-space:nowrap}.hdr .t span.dw{color:var(--ink);font-weight:600}
+.tally{font-family:Kalam;font-weight:700;font-size:28px;justify-content:center;color:var(--ink);display:flex;gap:.3em;align-items:baseline}
 .tally i{font-style:normal;color:var(--ink-soft)}.tally .ta{color:var(--tA)}.tally .tb{color:var(--tB-deep)}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
-.cols{display:grid;grid-template-columns:1fr 44px 1fr;margin:0 16px;padding:2px 0 6px;border-bottom:1.5px solid var(--edge);font-size:15px;font-weight:600;text-align:center}
+.cols{display:grid;grid-template-columns:1fr minmax(44px,auto) 1fr;align-items:center;margin:0 16px;padding:2px 0 6px;border-bottom:1.5px solid var(--edge);font-size:15px;font-weight:600;text-align:center}
 /* sheet */
 .sheet{position:relative;overflow:auto;padding:0 16px 8px;touch-action:pan-y;background-image:linear-gradient(to bottom,transparent calc(var(--bg) - 1.5px),var(--rule) calc(var(--bg) - 1.5px));background-size:100% var(--bg);background-attachment:local;scrollbar-width:none;overscroll-behavior:contain}
 .sheet::-webkit-scrollbar{display:none}
@@ -77,11 +79,11 @@ svg.i{width:20px;height:20px;flex:none}
 .app.ov .dock{transform:translateY(100%);opacity:0;pointer-events:none;overflow:hidden}
 /* dock */
 .dock{background:var(--dock);border-top:1.5px solid var(--edge);padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);display:grid;gap:10px}
-.chips{display:flex;gap:6px;align-items:center}
+.chips{display:flex;gap:10px;align-items:center}
 .chip{flex:1;min-width:0;height:44px;border-radius:12px;border:1.5px solid var(--edge);background:var(--card);display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:600}
 .chip svg{width:20px;height:20px}
 .chip[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--on-sel)}
-.chip.q{flex:1.5;--q-bg:var(--paper);--q-edge:var(--edge)}.chip.q svg.qd{width:18px;height:24px}
+.chip.q{flex:1;--q-bg:var(--paper);--q-edge:var(--edge)}.chip.q svg.qd{width:18px;height:24px}
 .chip.q[aria-pressed=true]{--q-bg:#fff;--q-edge:#fff;--q-blk:#10201A;--q-red:#C62A2A}
 .ins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fld{position:relative;background:var(--card);border:1.5px solid var(--edge);border-radius:14px;height:64px;display:flex;align-items:center;justify-content:center}
@@ -166,11 +168,11 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 <div class="app">
 <header class="hdr">
 <button class="deal" id="dealBtn" type="button"></button>
-<div class="t"><b id="ttl"></b><span id="sub"></span></div>
-<div class="tally" id="dzLine" hidden></div>
+<span class="sp"></span>
+<button class="mode t" id="modeBtn" type="button"><b id="ttl"></b><span id="sub"></span></button>
 <button class="ib" id="gear" type="button" aria-label="settings"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </header>
-<div class="cols"><div id="lblNous"></div><div></div><div id="lblEux"></div></div>
+<div class="cols"><div id="lblNous"></div><div class="tally" id="dzLine" hidden></div><div id="lblEux"></div></div>
 <div class="sheet" id="sheet" role="region"><div class="sin" id="sin"></div></div>
 <button class="ovback" id="ovBack" type="button" hidden></button>
 <div class="dock">
