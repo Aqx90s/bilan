@@ -162,6 +162,11 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 #set input[type=checkbox]::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:inset-inline-start .2s var(--ease-out)}
 #set input[type=checkbox]:checked{background:var(--gold)}#set input[type=checkbox]:checked::after{inset-inline-start:23px}
 #set .rw small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}
+/* settings sheet: leaves the top of the screen visible (tap it to close) and keeps its close button at the top */
+#set{max-height:calc(100dvh - env(safe-area-inset-top) - 110px);padding-top:0}
+#set .dh{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -18px;padding:16px 18px 10px;background:var(--card);border-bottom:1px solid var(--edge)}
+#set .dh::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--edge)}
+#set .x{width:40px;height:40px;min-height:0;margin:0;padding:0;border-radius:50%;flex:none}#set .x svg{width:20px;height:20px}
 #set .sh{display:block;margin:18px 2px 0;font-size:13px;font-weight:600;color:var(--muted)}
 #set .hl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#set .hh{flex-basis:100%;margin-top:4px}
 #set .hq{width:26px;height:26px;min-height:0;margin:0;padding:0;border-radius:50%;border:1.5px solid var(--edge);background:var(--card);color:var(--muted);font-family:var(--font-ui);font-size:13px;font-weight:700;flex:none}
@@ -213,7 +218,7 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 <dialog id="p7"><b id="p7T" class="dt"></b><button id="p7A"></button><button id="p7B"></button></dialog>
 <dialog id="dealD"><b id="dealT" class="dt"></b><p id="dealP"></p><div id="dealSeats" class="seats4"></div><button id="dealCancel" class="ghost"></button></dialog>
 <dialog id="intro"><div class="intro-art"><img class="mk-l" src="brand/mark-light.svg" alt=""><img class="mk-d" src="brand/mark-dark.svg" alt=""></div><b id="introT" class="dt"></b><div class="two"><button id="introA"></button><button id="introB"></button></div><div id="introK" hidden><label for="introVal" id="introValL"></label><form class="one" id="introF"><input id="introVal" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off"></form><button id="introGo" class="primary"></button></div><p id="introNote"></p></dialog>
-<dialog id="set"><b id="setT" class="dt"></b>
+<dialog id="set"><div class="dh"><b id="setT" class="dt"></b><button type="button" class="x" id="setX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <b class="sh" id="gameSetT"></b>
 <div class="rw"><label id="modeL" for="mode"></label><select id="mode"></select></div>
 <button id="dzReset"></button>

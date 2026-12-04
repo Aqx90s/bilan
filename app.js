@@ -16,16 +16,17 @@ let tisaType = saved?.tisaType ?? 'p2m2', tisaCont = saved?.tisaCont ?? true;
 let centPts = saved?.centPts ?? true, centAsked = saved?.centAsked ?? false;
 let tisaAsked = saved?.tisaAsked ?? false; // dozen: ask the tisa rules on the first tisa
 // 2PP and the 50 rule: on by default; the 50 rule only applies with no kreek (السوداء)
-// dbbOn2: the old default was off, start everyone on the new default
-let dbbOn = saved?.dbbOn2 ?? true, c50On = saved?.c50On ?? true;
+// 2PP and الفراج are off until the players turn them on (dbbOn3/c50On2: new keys reset everyone to off once)
+let dbbOn = saved?.dbbOn3 ?? false, c50On = saved?.c50On2 ?? false;
 const black = () => kreek() === 0;
 const dbbFlag = () => dbbOn; // 2PP: the players decide (also in the dozen, also with kreek)
 const fresh = () => newMatch(kreek(), dbbFlag(), c50On && black());
 let prev = null; // last finished hundred in the dozen, for undo
 if (!saved?.state) state = fresh();
+else if (saved.dbbOn3 === undefined) state = { ...state, dbb: false, c50: false }; // the switch to off also applies to the hundred in play
 let contract = null, msg = '', ov = false; // ov: overview (pinch) mode
 const t = () => STRINGS[lang];
-const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn2: dbbOn, c50On, tisaAsked, centPts, centAsked }));
+const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn3: dbbOn, c50On2: c50On, tisaAsked, centPts, centAsked }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
 
 // On save: if only one score is typed, fill the other from the contract's total.
@@ -142,7 +143,7 @@ function render() {
   $('newm').textContent = mode === 'dozen' && w && !dzw ? s.nextMatch : s.newMatch;
   $('modeL').textContent = s.modeL; $('dzReset').textContent = s.dzReset; $('dzReset').hidden = mode !== 'dozen';
   $('mode').replaceChildren(new Option(s.modeCent, 'cent', false, mode !== 'dozen'), new Option(s.modeDozen, 'dozen', false, mode === 'dozen'));
-  $('setT').textContent = s.settings; $('langL').textContent = s.language; $('setClose').textContent = s.close;
+  $('setT').textContent = s.settings; $('langL').textContent = s.language; $('setClose').textContent = s.close; $('setX').setAttribute('aria-label', s.close);
   $('pickT').textContent = s.tisaPick; $('pickCancel').textContent = s.cancel; $('dealCancel').textContent = s.cancel;
   $('askT').textContent = s.askContract; $('askSuit').innerHTML = QUAD + esc(s.tribes) + '<small>16</small>'; $('askSan').innerHTML = esc(s.santou) + '<small>26</small>'; $('askCancel').textContent = s.cancel;
   $('pickNous').innerHTML = esc(s.nous) + `<small>${tot.nous}</small>`; $('pickEux').innerHTML = esc(s.eux) + `<small>${tot.eux}</small>`;
@@ -310,7 +311,7 @@ function askP7(maker) {
 }
 $('pickCancel').onclick = () => $('pick').close();
 $('gear').onclick = () => $('set').showModal();
-$('setClose').onclick = () => $('set').close();
+$('setClose').onclick = $('setX').onclick = () => $('set').close();
 $('lang').onchange = (e) => { lang = e.target.value; render(); };
 // Dealer compass. App seats: 0 bottom (you, نحن), 1 right (هومه), 2 top (نحن), 3 left (هومه).
 // The deal passes to the right after every round: bottom -> right -> top -> left (same order as brand/compass.js).
