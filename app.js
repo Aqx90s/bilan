@@ -105,7 +105,8 @@ function renderSheet(s, w, pend) {
   // the hundred's total: a grey box a little under the rounds (no pen line), in sheet ink
   const tt = totals(state);
   html += `<div class="sumw"><div class="sum" aria-label="${esc(s.total)}"><div><b>${tt.nous}</b></div><span>${esc(s.total)}</span><div><b>${tt.eux}</b></div></div></div>`;
-  if (w) html += `<div class="win">${PEN}<b>${esc(s.wins(w))}</b></div>`; // pen line under the hundred, then who won
+  // pen line across both columns, then who won under the winner's own column
+  if (w) { const b = `<b>${esc(s.wins(w))}</b>`; html += `<div class="win">${PEN}<div class="wt"><div>${w === 'nous' ? b : ''}</div><div></div><div>${w === 'eux' ? b : ''}</div></div></div>`; }
   html += '</section>';
   tgt = null; $('sin').innerHTML = html;
   $('sin').querySelectorAll('.r.tap').forEach((el) => { el.onclick = () => askCapot(Number(el.dataset.i)); el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); askCapot(Number(el.dataset.i)); } }; });
