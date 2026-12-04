@@ -64,7 +64,7 @@ function render() {
   $('msg').textContent = msg;
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
   const pend = !w && state.tisa;
-  $('banner').textContent = w ? s.wins(s[w]) : tie ? s.tie : pend ? s.tisaPending(s[state.tisa.team]) : '';
+  $('banner').textContent = w ? s.wins(w) : tie ? s.tie : pend ? s.tisaPending(s[state.tisa.team]) : '';
   $('banner').hidden = !(w || tie || pend);
   const dzw = mode === 'dozen' && dozenWinner(dz);
   $('dzLine').hidden = mode !== 'dozen';
@@ -141,7 +141,7 @@ function advance() {
   if (ts && w !== ts.team && ts.type === 'p7') return askP7(ts.team); // scorer chooses +6/+0 or +7/+1
   prev = { state, dz };
   dz = ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team)) : recordWin(dz, w);
-  state = fresh(); msg = t().wins(t()[w]); render();
+  state = fresh(); msg = t().wins(w); render();
 }
 $('tisa').onclick = () => (mode === 'dozen' && !tisaAsked ? askTisaRules() : $('pick').showModal());
 // first tisa in the dozen: rule, then continue or stop; saved to settings
