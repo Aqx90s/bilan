@@ -31,7 +31,7 @@ input,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:2.5px solid var(--ink);outline-offset:2px;border-radius:10px}
 .app{height:100dvh;max-width:480px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) var(--dh,auto);transition:grid-template-rows .28s var(--ease-out);position:relative;--bg:var(--line)}
-.app.ov{--bg:calc(var(--line)*.5)}
+.app.ov{--bg:calc(var(--line)*var(--z,.5))}
 svg.i{width:20px;height:20px;flex:none}
 .mk-d{display:none}[data-theme=night] .mk-d{display:inline}[data-theme=night] .mk-l{display:none}
 /* header */
@@ -74,7 +74,9 @@ svg.i{width:20px;height:20px;flex:none}
    Entry mode: column = full sheet width, swipe sideways. Overview: zoom .5 and two columns side by side, like the paper. */
 .sin{height:100%;column-count:1;column-fill:auto;column-gap:24px;column-rule:2.5px solid var(--ink)}
 .sin>section,.r{break-inside:avoid}.sin>section{padding-inline:16px}
-.app.ov .sin{zoom:.5;column-count:2;column-rule-width:5px}
+/* overview: zoom --z is fitted by app.js so every hundred shows; narrow columns */
+.app.ov .sheet{padding-bottom:62px}.hsep .sc{white-space:nowrap}.app.ov .hsep .sc{font-size:17px;gap:.3em}.app.ov .hsep .sc .wn{font-size:19px}
+.app.ov .sin{zoom:var(--z,.5);column-width:190px;column-count:auto;column-rule-width:calc(2px / var(--z,.5))}
 .past .r.past .n{font-size:26px;color:var(--ink-soft)}
 .hsep{position:relative;height:calc(var(--line)*2);display:flex;align-items:flex-end;justify-content:center}
 .hsep svg{position:absolute;top:-6px;inset-inline:0;width:100%;height:12px}.hsep path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}

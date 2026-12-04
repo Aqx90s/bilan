@@ -52,7 +52,19 @@ const isSuit = (c) => c === 'suit' || SUITS.includes(c);
 // Dozen: finished hundreds stay above (dz.hist), each closed by a pen line and the dozen score after it.
 const PEN = '<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M196 8 Q100 10 4 4"/></svg>';
 // newest column = the far end of the sheet (RTL: scrollLeft runs 0 → negative)
-const toEnd = () => { $('sheet').scrollLeft = -$('sheet').scrollWidth; };
+let tgt = null; // index of the hundred opened from the overview; null = newest column
+const toEnd = () => {
+  const sh = $('sheet'), el = tgt != null && $('sin').children[tgt];
+  if (el) sh.scrollLeft += el.getBoundingClientRect().left - sh.getBoundingClientRect().left;
+  else sh.scrollLeft = -sh.scrollWidth;
+};
+// overview: biggest zoom (≤ .6, ≥ .25) at which all columns fit the sheet width
+function fitOv() {
+  if (!ov) return;
+  const sh = $('sheet'); let z = 0.6;
+  for (; z > 0.25; z -= 0.025) { app.style.setProperty('--z', z); if (sh.scrollWidth <= sh.clientWidth + 1) break; }
+  app.style.setProperty('--z', Math.max(z, 0.25));
+}
 function renderSheet(s, w, pend) {
   const tag = (r) => {
     if (r.capot) return `<div class="tag"><span class="kb">${esc(s.capotTag)}</span></div>`;
@@ -84,9 +96,9 @@ function renderSheet(s, w, pend) {
   if (!n && !pend) html += hist.length ? `<div class="note">${esc(s.nextHundred((dz.n || hist.length) + 1))}</div>` : `<div class="empty"><img class="mk-l" src="brand/mark-light.svg" alt=""><img class="mk-d" src="brand/mark-dark.svg" alt=""><b>${esc(s.emptyT)}</b><span>${esc(s.emptyP)}</span></div>`;
   if (w) html += `<div class="win"><b>${esc(s.wins(w))}</b>${PEN}</div>`;
   html += '</section>';
-  $('sin').innerHTML = html;
+  tgt = null; $('sin').innerHTML = html;
   $('sin').querySelectorAll('.r.tap').forEach((el) => { el.onclick = () => askCapot(Number(el.dataset.i)); el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); askCapot(Number(el.dataset.i)); } }; });
-  if (!ov) requestAnimationFrame(toEnd);
+  if (!ov) requestAnimationFrame(toEnd); else fitOv();
 }
 
 function render() {
@@ -398,32 +410,58 @@ function intro(step) {
 
 // Overview: pinch in on the sheet = see all hundreds (sheet smaller, dock slides away); pinch out / tap / back = entry mode
 const app = document.querySelector('.app'), dock = document.querySelector('.dock');
-function setOv(on) {
+function setOv(on, idx = null) {
   if (on === ov) return;
-  ov = on;
+  ov = on; tgt = on ? null : idx; lastToggle = performance.now();
   const h = dock.scrollHeight;
   app.style.setProperty('--dh', h + 'px'); void app.offsetHeight;
   app.classList.toggle('ov', on); dock.inert = on; $('ovBack').hidden = !on;
   if (on) document.activeElement?.blur();
   app.style.setProperty('--dh', on ? '0px' : h + 'px');
   if (!on) setTimeout(() => !ov && app.style.removeProperty('--dh'), 320);
-  if (on) $('sheet').scrollLeft = 0; else { requestAnimationFrame(toEnd); setTimeout(() => !ov && toEnd(), 320); }
+  if (on) { $('sheet').scrollLeft = 0; fitOv(); setTimeout(fitOv, 320); } else { requestAnimationFrame(toEnd); setTimeout(() => !ov && toEnd(), 320); }
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) $('sin').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'cubic-bezier(0.22,1,0.36,1)' });
 }
+let lastToggle = 0;
 {
   const sh = $('sheet'), dist = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-  let d0 = 0;
-  sh.addEventListener('touchstart', (e) => { d0 = e.touches.length === 2 ? dist(e) : 0; }, { passive: true });
+  let d0 = 0, lp = 0, p0 = null, last = null;
+  const stopLp = () => { clearTimeout(lp); lp = 0; };
+  sh.addEventListener('touchstart', (e) => {
+    d0 = e.touches.length === 2 ? dist(e) : 0; stopLp();
+    if (e.touches.length !== 1) { p0 = null; return; }
+    const t = e.touches[0]; p0 = { x: t.clientX, y: t.clientY, ov, tap: !!e.target.closest('.r.tap') };
+    lp = setTimeout(() => { lp = 0; p0 = null; setOv(!ov); }, 450); // long-press toggles
+  }, { passive: true });
   sh.addEventListener('touchmove', (e) => {
+    if (p0 && e.touches.length === 1 && Math.hypot(e.touches[0].clientX - p0.x, e.touches[0].clientY - p0.y) > 10) { stopLp(); p0 = null; }
     if (!d0 || e.touches.length !== 2) return;
     const r = dist(e) / d0;
     if (r < 0.8 && !ov) { setOv(true); d0 = 0; } else if (r > 1.25 && ov) { setOv(false); d0 = 0; }
   }, { passive: true });
-  sh.addEventListener('click', (e) => { if (ov) { e.stopPropagation(); e.preventDefault(); setOv(false); } }, true);
+  sh.addEventListener('touchend', (e) => {
+    stopLp();
+    if (!p0 || e.touches.length) return;
+    const now = performance.now(), q = p0; p0 = null;
+    // double-tap toggles (entry → overview; in overview the first tap already left it, so only count taps that began in entry)
+    if (last && now - last.t < 300 && !last.ov && !q.ov && !q.tap && Math.hypot(q.x - last.x, q.y - last.y) < 30) { last = null; setOv(true); }
+    else last = { t: now, x: q.x, y: q.y, ov: q.ov };
+  }, { passive: true });
+  sh.addEventListener('touchcancel', () => { stopLp(); p0 = null; }, { passive: true });
+  sh.addEventListener('contextmenu', (e) => e.preventDefault());
+  // overview: tap a hundred = open it in entry mode; tap empty paper = back to the current hundred
+  sh.addEventListener('click', (e) => {
+    if (performance.now() - lastToggle < 500) { e.stopPropagation(); e.preventDefault(); return; } // the click that ends a long-press / double-tap
+    if (!ov) return;
+    e.stopPropagation(); e.preventDefault();
+    const sec = e.target.closest('.sin>section');
+    setOv(false, sec ? [...$('sin').children].indexOf(sec) : null);
+  }, true);
   $('ovBack').onclick = () => setOv(false);
   for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault()); // iOS pinch-zoom
 }
 
-new ResizeObserver(() => { if (!ov) toEnd(); }).observe($('sheet'));
+new ResizeObserver(() => { if (ov) fitOv(); else toEnd(); }).observe($('sheet'));
 render();
 if (!mode) intro(1);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
