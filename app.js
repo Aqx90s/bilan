@@ -253,9 +253,9 @@ const SEAT_TEAM = ['nous', 'eux', 'nous', 'eux'];
 const after = (w) => ({ ...fresh(), after: w });
 function renderDeal(s, w) {
   const set = state.deal != null, n = state.rounds.length;
-  const cur = set ? (state.deal + n) % 4 : null;
+  const cur = set ? (((state.deal + n) % 4) + 4) % 4 : null;
   const choosing = !set && state.after && !n; // the winners pick which of them deals
-  for (const b of $('deal').querySelectorAll('button')) {
+  for (const b of $('deal').querySelectorAll('button[data-seat]')) {
     const seat = Number(b.dataset.seat);
     b.textContent = s[SEAT_TEAM[seat]];
     b.className = seat === cur ? 'on' : choosing && SEAT_TEAM[seat] === state.after ? 'pick' : '';
@@ -266,7 +266,9 @@ function renderDeal(s, w) {
   $('arrow').className = set ? '' : 'off';
   $('dealMsg').textContent = w ? '' : set ? s.dealNow : choosing ? s.dealWin(s[state.after]) : s.dealQ;
 }
-for (const b of $('deal').querySelectorAll('button')) {
+// tap the arrow: the deal moves to the next player on the right (a skipped or swapped deal)
+$('arrow').onclick = () => { state = { ...state, deal: state.deal == null ? -state.rounds.length : state.deal + 1 }; render(); };
+for (const b of $('deal').querySelectorAll('button[data-seat]')) {
   // tap a seat: that player deals now (also fixes a mistake mid-hundred)
   b.onclick = () => { state = { ...state, deal: (((Number(b.dataset.seat) - state.rounds.length) % 4) + 4) % 4 }; render(); };
 }
