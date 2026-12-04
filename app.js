@@ -116,16 +116,6 @@ function render() {
   const tot = totals(state), w = winner(state);
   $('lblNous').textContent = $('inNousL').textContent = s.nous;
   $('lblEux').textContent = $('inEuxL').textContent = s.eux;
-  $('cbtns').setAttribute('aria-label', s.contract);
-  $('cbtns').replaceChildren(...CONTRACTS.map((c) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'chip q';
-    b.setAttribute('aria-pressed', c === contract);
-    b.innerHTML = c === 'suit' ? QUAD + esc(s.tribes) : SANT + esc(s.santou);
-    b.onclick = () => { contract = contract === c ? null : c; render(); }; // tap again = no contract
-    return b;
-  }));
   $('save').textContent = s.save; $('save').disabled = !!w;
   $('sumA').textContent = tot.nous; $('sumB').textContent = tot.eux; $('sumL').textContent = s.total; $('sumNL').textContent = s.nous; $('sumEL').textContent = s.eux;
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
