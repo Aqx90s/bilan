@@ -121,15 +121,18 @@ $('undo').onclick = () => {
   if (mode === 'dozen' && prev && !state.rounds.length && !state.tisa) { ({ state, dz } = prev); prev = null; state = undo(state); msg = ''; return render(); }
   state = undo(state); render();
 };
-// second tap confirms (confirm() is blocked in embedded viewers)
-let armed = 0;
 $('newm').onclick = (e) => {
   // dozen: a finished hundred goes to the winner's tally, one tap
   const w = winner(state);
   if (mode === 'dozen' && w && !dozenWinner(dz)) return advance();
-  if (Date.now() - armed < 3000) { armed = 0; state = fresh(); render(); return; }
-  armed = Date.now(); const b = e.currentTarget, old = b.textContent; b.textContent = t().confirmNew;
-  setTimeout(() => { if (armed) { armed = 0; b.textContent = old; } }, 3000);
+  // finished: start at once; mid-game: confirm in a centred dialog
+  if (w || !state.rounds.length) { state = fresh(); return render(); }
+  const s = t();
+  $('cfT').textContent = s.newMatch + (s.dir === 'rtl' ? '؟' : '?'); $('cfMsg').textContent = s.confirmNew;
+  $('cfYes').textContent = s.yesNew; $('cfNo').textContent = s.cancel;
+  $('cfYes').onclick = () => { $('cf').close(); state = fresh(); render(); };
+  $('cfNo').onclick = () => $('cf').close();
+  $('cf').showModal();
 };
 // dozen: credit the finished hundred and start the next one
 function advance() {
