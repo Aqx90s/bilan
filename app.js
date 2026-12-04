@@ -102,7 +102,7 @@ function renderSheet(s, w, pend) {
     rows.splice(Math.min(state.tisa.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(s.tisaPending(s[state.tisa.team]))}</div>`);
   }
   html += `<section class="live${wc(w)}">${hn(dz.n || hist.length)}${rows.join('')}`;
-  if (w) html += `<div class="win"><b>${esc(s.wins(w))}</b>${PEN}</div>`;
+  if (w) html += `<div class="win">${PEN}<b>${esc(s.wins(w))}</b></div>`; // pen line under the hundred, then who won
   html += '</section>';
   tgt = null; $('sin').innerHTML = html;
   $('sin').querySelectorAll('.r.tap').forEach((el) => { el.onclick = () => askCapot(Number(el.dataset.i)); el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); askCapot(Number(el.dataset.i)); } }; });
@@ -142,7 +142,9 @@ function render() {
   $('tisa').disabled = !!w || !!state.tisa;
   $('kabta').textContent = s.kabta; $('kabta').disabled = !!w;
   renderDeal(s, w);
-  $('newm').textContent = mode === 'dozen' && w && !dzw ? s.nextMatch : s.newMatch;
+  $('newm').textContent = mode === 'dozen' && w && !dzw ? s.nextMatch : w && mode !== 'dozen' ? s.newHundred : s.newMatch;
+  // finished hundred (المية mode, or the dozen is won): the sheet stays; the dock keeps only undo + start again
+  document.querySelector('.app').classList.toggle('over', !!w && (mode !== 'dozen' || !!dzw));
   $('modeL').textContent = s.modeL; $('dzReset').textContent = s.dzReset; $('dzReset').hidden = mode !== 'dozen';
   $('mode').replaceChildren(new Option(s.modeCent, 'cent', false, mode !== 'dozen'), new Option(s.modeDozen, 'dozen', false, mode === 'dozen'));
   $('setT').textContent = s.settings; $('langL').textContent = s.language; $('setClose').textContent = s.close; $('setX').setAttribute('aria-label', s.close);

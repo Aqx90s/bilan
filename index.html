@@ -70,7 +70,7 @@ svg.i{width:20px;height:20px;flex:none}
 .note.tisa{color:var(--red)}.note svg{width:18px;height:18px}
 .win{height:calc(var(--line)*2);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .win b{font-size:26px;font-weight:700;color:var(--ink)}
-.win svg{width:200px;height:14px;margin-top:2px}.win path{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:210;stroke-dashoffset:0;animation:pen .5s var(--ease-pen) .1s backwards}
+.win svg{width:200px;height:14px;margin-bottom:4px}.win path{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:210;stroke-dashoffset:0;animation:pen .5s var(--ease-pen) .1s backwards}
 @keyframes pen{from{stroke-dashoffset:210}}
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:28px;gap:10px}
 .empty img{width:120px;border-radius:18px}
@@ -118,6 +118,9 @@ svg.i{width:20px;height:20px;flex:none}
 .act{white-space:nowrap;height:38px;border-radius:11px;border:1.5px solid var(--edge);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;background:var(--card);padding:0 2px}
 .act svg{width:16px;height:16px}
 .act.tisa{color:var(--red)}
+.app.over .chips,.app.over .ins,.app.over .save,.app.over #tisa,.app.over #kabta{display:none}
+.app.over .acts{grid-template-columns:1fr 2fr;gap:8px}.app.over .act{height:52px;font-size:16px}
+.app.over #newm{background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-size:18px;font-weight:700}
 /* dialogs = bottom sheets */
 dialog{border:0;padding:22px 18px 16px;border-radius:var(--r-dlg);background:var(--card);color:var(--text);width:calc(100% - 24px);max-width:456px;position:fixed;inset:auto 0 calc(env(safe-area-inset-bottom) + 12px) 0;margin:0 auto;/* placed explicitly: Safari's own dialog defaults put the sheet elsewhere */box-shadow:var(--shadow-pop);max-height:calc(100dvh - 24px);overflow:auto;transform-origin:50% 100%;font-family:inherit}
 dialog[open]{animation:dlg-in .28s var(--ease-out)}
