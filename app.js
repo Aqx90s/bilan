@@ -193,7 +193,7 @@ function save(c) {
   done(o.state);
 }
 function done(st) {
-  state = st; msg = ''; $('nous').value = $('eux').value = '';
+  state = st; msg = ''; contract = null; $('nous').value = $('eux').value = ''; // the next round may be another contract: unselect it
   if (mode === 'dozen' && winner(state)) return advance(); // dozen moves on at once
   render();
 }
