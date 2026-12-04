@@ -55,8 +55,20 @@ export function fillOther(typed, contract, coinche) {
 // kreek: points both teams start the match with (0 = off)
 // dbb: a team with 0 in both of the first two rounds loses the hundred at once
 // tisa: pending تيسة while the hundred continues (dozen) {team, type, at}
-export const newMatch = (kreek = 0, dbb = false) => ({ rounds: [], ended: null, kreek, dbb, tisa: null });
+// c50: a capot (25 / 35 against 0) on a team still at 50 or less ends the hundred against it
+export const newMatch = (kreek = 0, dbb = false, c50 = false) => ({ rounds: [], ended: null, kreek, dbb, c50, tisa: null });
 export const other = (team) => (team === 'nous' ? 'eux' : 'nous');
+
+export function c50Loser(state) {
+  if (!state.c50) return null;
+  const t = { nous: state.kreek || 0, eux: state.kreek || 0 };
+  for (const r of state.rounds) {
+    t.nous += r.nous; t.eux += r.eux;
+    const sum = r.nous + r.eux, victim = r.nous === 0 ? 'nous' : r.eux === 0 ? 'eux' : null;
+    if (victim && (sum === 25 || sum === 35) && t[victim] <= 50) return victim;
+  }
+  return null;
+}
 
 export function dbbLoser(state) {
   const [a, b] = state.rounds;
@@ -75,7 +87,7 @@ export function totals(state) {
 export function winner(state) {
   const end = state.ended || state.masha; // masha: saved by older versions
   if (end) return end;
-  const loser = dbbLoser(state);
+  const loser = dbbLoser(state) || c50Loser(state);
   if (loser) return other(loser);
   const { nous, eux } = totals(state);
   if (nous < TARGET && eux < TARGET) return null;
@@ -111,7 +123,7 @@ export function tisaDelta(type, makerWon, choice = 'a') {
     return choice === 'b' ? { maker: 7, other: 1 } : { maker: 6, other: 0 };
   }
   if (makerWon === null) return { maker: 2, other: -2 };
-  return makerWon ? { maker: 3, other: -2 } : { maker: 1, other: -2 };
+  return makerWon ? { maker: 3, other: -2 } : { maker: 2, other: -1 };
 }
 export const applyDelta = (dz, maker, d) => ({ ...dz, [maker]: dz[maker] + d.maker, [other(maker)]: dz[other(maker)] + d.other });
 export const dozenWinner = (dz) => (dz.nous >= DOZEN ? 'nous' : dz.eux >= DOZEN ? 'eux' : null);

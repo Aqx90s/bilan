@@ -111,7 +111,7 @@ console.log('fill checks passed');
 // tisa deltas
 assert.deepEqual(L.tisaDelta('p2m2', null), { maker: 2, other: -2 });
 assert.deepEqual(L.tisaDelta('p2m2', true), { maker: 3, other: -2 });
-assert.deepEqual(L.tisaDelta('p2m2', false), { maker: 1, other: -2 });
+assert.deepEqual(L.tisaDelta('p2m2', false), { maker: 2, other: -1 });
 assert.deepEqual(L.tisaDelta('p7', null), { maker: 7, other: 0 });
 assert.deepEqual(L.tisaDelta('p7', true), { maker: 8, other: 0 });
 assert.deepEqual(L.tisaDelta('p7', false, 'a'), { maker: 6, other: 0 });
@@ -129,3 +129,18 @@ assert.deepEqual(L.applyDelta({ nous: 0, eux: 1 }, 'eux', L.tisaDelta('p2m2', nu
   assert.equal(L.winner(n), null);
 }
 console.log('tisa and dbb checks passed');
+
+// 50 rule
+{
+  let m = L.newMatch(0, false, true);
+  m = L.addRound(m, { nous: 0, eux: 25 }).state; // nous capoted at 0 <= 50
+  assert.equal(L.winner(m), 'eux');
+  let n = L.newMatch(0, false, true);
+  n = L.addRound(n, { nous: 52, eux: 0 }).state;
+  n = L.addRound(n, { nous: 0, eux: 35 }).state;   // nous at 52 > 50: no end
+  assert.equal(L.winner(n), null);
+  let k = L.newMatch(0, false, false);
+  k = L.addRound(k, { nous: 0, eux: 25 }).state;
+  assert.equal(L.winner(k), null);
+  console.log('50 rule checks passed');
+}

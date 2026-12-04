@@ -11,12 +11,17 @@ const kreek = () => (kreekOn ? kreekVal : 0);
 let state = saved?.state || newMatch(kreek());
 let mode = saved?.mode ?? null; // null = first run, ask
 let dz = saved?.dz || newDozen();
-let tisaType = saved?.tisaType ?? 'p2m2', tisaCont = saved?.tisaCont ?? true, dbbOn = saved?.dbbOn ?? false;
-const dbbActive = () => dbbOn && (mode === 'dozen' || kreek() === 0);
-const fresh = () => newMatch(kreek(), dbbActive());
+let tisaType = saved?.tisaType ?? 'p2m2', tisaCont = saved?.tisaCont ?? true;
+// DBB and the 50 rule: on by default, only apply with no kreek (السوداء)
+// dbbOn2: the old default was off, start everyone on the new default
+let dbbOn = saved?.dbbOn2 ?? true, c50On = saved?.c50On ?? true;
+const black = () => kreek() === 0;
+const fresh = () => newMatch(kreek(), dbbOn && black(), c50On && black());
+let prev = null; // last finished hundred in the dozen, for undo
+if (!saved?.state) state = fresh();
 let contract = null, coinche = false, msg = '';
 const t = () => STRINGS[lang];
-const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn }));
+const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn2: dbbOn, c50On }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
 
 // On save: if only one score is typed, fill the other from the contract's total.
@@ -81,6 +86,7 @@ function render() {
   $('tisaType').replaceChildren(new Option(s.p2m2, 'p2m2', false, tisaType === 'p2m2'), new Option(s.p7, 'p7', false, tisaType === 'p7'));
   $('tisaContL').textContent = mode === 'dozen' ? s.tisaContDozen : s.tisaContCent; $('tisaCont').checked = tisaCont;
   $('dbbL').textContent = s.dbb + s.dbbNote; $('dbbOn').checked = dbbOn;
+  $('c50L').textContent = s.c50 + s.dbbNote; $('c50On').checked = c50On;
   $('lang').replaceChildren(...Object.entries(STRINGS).map(([k, v]) => new Option(v.name, k, false, k === lang)));
   persist();
 }
@@ -95,34 +101,43 @@ function save(c) {
   if (f === 'bad') { msg = c ? t().sumMsg(num($($('nous').value === '' ? 'eux' : 'nous')), validSums(c, coinche)) : t().fillBoth; return render(); }
   const o = addRound(state, { nous: num($('nous')), eux: num($('eux')), contract: c, coinche });
   if (o.error) { msg = o.error === 'capot' ? t().capotMsg(o.sum) : o.error === 'sum' ? t().sumMsg(o.sum, o.valid) : ''; return render(); }
-  state = o.state; msg = ''; $('nous').value = $('eux').value = ''; render();
+  state = o.state; msg = ''; $('nous').value = $('eux').value = '';
+  if (mode === 'dozen' && winner(state)) return advance(); // dozen moves on at once
+  render();
 }
 $('save').onclick = () => save(contract);
 $('askSuit').onclick = () => { $('ask').close(); save('suit'); };
 $('askSan').onclick = () => { $('ask').close(); save('santou'); };
 $('askCancel').onclick = () => $('ask').close();
-$('undo').onclick = () => { state = undo(state); render(); };
+// undo at the start of a new hundred goes back into the previous one
+$('undo').onclick = () => {
+  if (mode === 'dozen' && prev && !state.rounds.length && !state.tisa) { ({ state, dz } = prev); prev = null; state = undo(state); msg = ''; return render(); }
+  state = undo(state); render();
+};
 // second tap confirms (confirm() is blocked in embedded viewers)
 let armed = 0;
 $('newm').onclick = (e) => {
   // dozen: a finished hundred goes to the winner's tally, one tap
   const w = winner(state);
-  if (mode === 'dozen' && w && !dozenWinner(dz)) {
-    const ts = state.tisa;
-    if (!ts) dz = recordWin(dz, w);
-    else if (w !== ts.team && ts.type === 'p7') return askP7(ts.team); // scorer chooses +6/+0 or +7/+1
-    else dz = applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team));
-    state = fresh(); return render();
-  }
+  if (mode === 'dozen' && w && !dozenWinner(dz)) return advance();
   if (Date.now() - armed < 3000) { armed = 0; state = fresh(); render(); return; }
   armed = Date.now(); const b = e.currentTarget, old = b.textContent; b.textContent = t().confirmNew;
   setTimeout(() => { if (armed) { armed = 0; b.textContent = old; } }, 3000);
 };
+// dozen: credit the finished hundred and start the next one
+function advance() {
+  const w = winner(state), ts = state.tisa;
+  if (dozenWinner(dz)) return render();
+  if (ts && w !== ts.team && ts.type === 'p7') return askP7(ts.team); // scorer chooses +6/+0 or +7/+1
+  prev = { state, dz };
+  dz = ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team)) : recordWin(dz, w);
+  state = fresh(); msg = t().wins(t()[w]); render();
+}
 $('tisa').onclick = () => $('pick').showModal();
 function tisaBy(team) {
   $('pick').close();
   if (mode !== 'dozen') state = endMatch(state, team); // hundred: ends for the maker
-  else if (!tisaCont) { dz = applyDelta(dz, team, tisaDelta(tisaType, null)); state = fresh(); }
+  else if (!tisaCont) { prev = { state, dz }; dz = applyDelta(dz, team, tisaDelta(tisaType, null)); state = fresh(); }
   else state = { ...state, tisa: { team, type: tisaType, at: state.rounds.length } };
   render();
 }
@@ -131,7 +146,7 @@ $('pickEux').onclick = () => tisaBy('eux');
 function askP7(maker) {
   const s = t(), m = s[maker], o = s[other(maker)];
   $('p7T').textContent = s.p7Q(m); $('p7A').textContent = s.p7A(m, o); $('p7B').textContent = s.p7B(m, o);
-  const pick = (c) => { dz = applyDelta(dz, maker, tisaDelta('p7', false, c)); state = fresh(); $('p7').close(); render(); };
+  const pick = (c) => { prev = { state, dz }; dz = applyDelta(dz, maker, tisaDelta('p7', false, c)); state = fresh(); $('p7').close(); render(); };
   $('p7A').onclick = () => pick('a'); $('p7B').onclick = () => pick('b');
   $('p7').showModal();
 }
@@ -140,7 +155,7 @@ $('gear').onclick = () => $('set').showModal();
 $('setClose').onclick = () => $('set').close();
 $('lang').onchange = (e) => { lang = e.target.value; render(); };
 // kreek change applies to the current match too
-const setKreek = () => { state = { ...state, kreek: kreek(), dbb: dbbActive() }; render(); };
+const setKreek = () => { state = { ...state, kreek: kreek(), dbb: dbbOn && black(), c50: c50On && black() }; render(); };
 $('kreekOn').onchange = (e) => { kreekOn = e.target.checked; setKreek(); };
 $('kreekVal').onchange = (e) => { const v = Number(e.target.value); if (Number.isInteger(v) && v >= 0 && v < 100) kreekVal = v; setKreek(); };
 
@@ -148,6 +163,7 @@ $('mode').onchange = (e) => { mode = e.target.value; setKreek(); };
 $('tisaType').onchange = (e) => { tisaType = e.target.value; render(); };
 $('tisaCont').onchange = (e) => { tisaCont = e.target.checked; render(); };
 $('dbbOn').onchange = (e) => { dbbOn = e.target.checked; setKreek(); };
+$('c50On').onchange = (e) => { c50On = e.target.checked; setKreek(); };
 $('dzReset').onclick = () => { dz = newDozen(); $('set').close(); render(); };
 
 // first run: ask the mode, then kreek; remembered until changed in settings
