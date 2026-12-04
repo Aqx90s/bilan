@@ -98,7 +98,6 @@ function renderSheet(s, w, pend) {
     return `<section class="past${wc(h.winner)}">${hn(i)}${rows.join('')}<div class="hsep" aria-hidden="true">${PEN}</div><div class="r ft"><div><span class="n">${ft.nous}</span></div><div></div><div><span class="n">${ft.eux}</span></div></div>${dl ? '<div class="hsep" aria-hidden="true">' + PEN + '</div>' + dl : ''}</section>`;
   }).join('');
   const [rows, off] = rowsOf(state, true), n = state.rounds.length;
-  if (n || off) rows.push(`<div class="hsep" aria-hidden="true">${PEN}</div>`);
   if (pend) {
     rows.splice(Math.min(state.tisa.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(s.tisaPending(s[state.tisa.team]))}</div>`);
   }
