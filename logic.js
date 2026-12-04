@@ -1,4 +1,4 @@
-// Pure scoring logic for Mauritanian Belote. No DOM.
+// Pure scoring logic for بلان (Mauritanian Belote). No DOM.
 export const SUITS = ['bik', 'kir', 'karo', 'trf'];
 // UI groups: 'suit' = القبائل, 'santou' = صان / تو (old per-suit keys still score right)
 export const CONTRACTS = ['suit', 'santou'];
