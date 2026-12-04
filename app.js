@@ -96,7 +96,8 @@ function render() {
 for (const id of ['nous', 'eux']) {
   $(id).addEventListener('input', () => { msg = ''; $('msg').textContent = ''; });
   // keyboard Done = add the round (asks the contract when needed)
-  $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); save(contract); } });
+  // each field sits in its own <form> so Android shows Done (not Next); Done submits it
+  $(id).form.addEventListener('submit', (e) => { e.preventDefault(); $(id).blur(); save(contract); });
 }
 $('coinche').onclick = () => { coinche = !coinche; render(); };
 function save(c) {
