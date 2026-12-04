@@ -179,7 +179,7 @@ for (const id of ['nous', 'eux']) {
   $(id).addEventListener('input', () => { const el = $(id), v = el.value.replace(/\D/g, '').slice(0, 2); if (el.value !== v) el.value = v; msg = ''; $('msg').textContent = ''; });
   // keyboard Done = add the round (asks the contract when needed)
   // each field sits in its own <form> so Android shows Done (not Next); Done submits it
-  $(id).form.addEventListener('submit', (e) => { e.preventDefault(); $(id).blur(); save(contract); });
+  $(id).addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); $(id).blur(); save(contract); }); // no <form>: Chrome shows its autofill bar (keys, cards, places) for form fields
 }
 // Tap a coinche round (32 / 52 against 0) to mark or unmark it as a كبطة (for الفراج).
 function askCapot(i) {
