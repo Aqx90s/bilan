@@ -12,6 +12,8 @@ let state = saved?.state || newMatch(kreek());
 let mode = saved?.mode ?? null; // null = first run, ask
 let dz = saved?.dz || newDozen();
 let tisaType = saved?.tisaType ?? 'p2m2', tisaCont = saved?.tisaCont ?? true;
+// hundred: after a tisa, add its points only (true) or end the hundred (false); asked on the first tisa
+let centPts = saved?.centPts ?? true, centAsked = saved?.centAsked ?? false;
 let tisaAsked = saved?.tisaAsked ?? false; // dozen: ask the tisa rules on the first tisa
 // DBB and the 50 rule: on by default, only apply with no kreek (السوداء)
 // dbbOn2: the old default was off, start everyone on the new default
@@ -24,7 +26,7 @@ let prev = null; // last finished hundred in the dozen, for undo
 if (!saved?.state) state = fresh();
 let contract = null, coinche = false, msg = '';
 const t = () => STRINGS[lang];
-const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn2: dbbOn, c50On, tisaAsked }));
+const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn2: dbbOn, c50On, tisaAsked, centPts, centAsked }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
 
 // On save: if only one score is typed, fill the other from the contract's total.
@@ -68,8 +70,7 @@ function render() {
   $('dzLine').hidden = mode !== 'dozen';
   $('dzLine').textContent = dzw ? s.dzWins(s[dzw]) : `${s.dozen}: ${s.nous} ${dz.nous} - ${dz.eux} ${s.eux}`;
   $('undo').textContent = s.undo; $('tisa').textContent = s.tisa;
-  // in the hundred, a continued tisa changes nothing: no button
-  $('tisa').hidden = mode !== 'dozen' && tisaCont; $('tisa').disabled = !!w || !!state.tisa;
+  $('tisa').disabled = !!w || !!state.tisa;
   $('newm').textContent = mode === 'dozen' && w && !dzw ? s.nextMatch : s.newMatch;
   $('modeL').textContent = s.modeL; $('dzReset').textContent = s.dzReset; $('dzReset').hidden = mode !== 'dozen';
   $('mode').replaceChildren(new Option(s.modeCent, 'cent', false, mode !== 'dozen'), new Option(s.modeDozen, 'dozen', false, mode === 'dozen'));
@@ -87,7 +88,7 @@ function render() {
   $('kreekL').textContent = s.kreek; $('kreekOn').checked = kreekOn; $('kreekVal').value = kreekVal; $('kreekVal').hidden = !kreekOn; // value field only when kreek is on
   $('tisaTypeL').textContent = s.tisaTypeL; $('tisaTypeL').hidden = $('tisaType').hidden = mode !== 'dozen';
   $('tisaType').replaceChildren(new Option(s.p2m2, 'p2m2', false, tisaType === 'p2m2'), new Option(s.p7, 'p7', false, tisaType === 'p7'));
-  $('tisaContL').textContent = mode === 'dozen' ? s.tisaContDozen : s.tisaContCent; $('tisaCont').checked = tisaCont;
+  $('tisaContL').textContent = mode === 'dozen' ? s.tisaContDozen : s.tisaContCent; $('tisaCont').checked = mode === 'dozen' ? tisaCont : centPts;
   $('dbbL').textContent = s.dbb + s.dbbNote2; $('dbbOn').checked = dbbOn;
   $('c50L').textContent = s.c50 + s.dbbNote; $('c50On').checked = c50On;
   $('lang').replaceChildren(...Object.entries(STRINGS).map(([k, v]) => new Option(v.name, k, false, k === lang)));
@@ -156,10 +157,37 @@ function askTisaRules() {
 }
 function tisaBy(team) {
   $('pick').close();
-  if (mode !== 'dozen') state = endMatch(state, team); // hundred: ends for the maker
-  else if (!tisaCont) { prev = { state, dz }; dz = applyDelta(dz, team, tisaDelta(tisaType, null)); state = fresh(); }
+  if (mode !== 'dozen') return centTisa(team);
+  if (!tisaCont) { prev = { state, dz }; dz = applyDelta(dz, team, tisaDelta(tisaType, null)); state = fresh(); }
   else state = { ...state, tisa: { team, type: tisaType, at: state.rounds.length } };
   render();
+}
+// hundred: first time ask the agreement; then end the hundred, or add the tisa's points
+function centTisa(team) {
+  const s = t(), d = $('intro');
+  if (!centAsked) {
+    $('introK').hidden = true; $('introNote').textContent = s.tisaNote;
+    $('introT').textContent = s.centQ; $('introA').textContent = s.centPtsA; $('introB').textContent = s.centEndB;
+    const fin = (pts) => { centPts = pts; centAsked = true; d.close(); centTisa(team); };
+    $('introA').onclick = () => fin(true); $('introB').onclick = () => fin(false);
+    return d.showModal();
+  }
+  if (!centPts) { state = endMatch(state, team); return render(); }
+  $('ptsT').textContent = s.ptsQ(s[team]);
+  const opts = [['suit', false, 25], ['santou', false, 35], ['suit', true, 32], ['santou', true, 52]];
+  $('ptsB').replaceChildren(...opts.map(([c, co, p]) => {
+    const b = document.createElement('button');
+    b.textContent = `${s[c]}${co ? ' + ' + s.coinche : ''}: ${p}`;
+    b.onclick = () => {
+      $('pts').close();
+      const o = addRound(state, { nous: team === 'nous' ? p : 0, eux: team === 'eux' ? p : 0, contract: c, coinche: co });
+      if (!o.error) state = o.state;
+      render();
+    };
+    return b;
+  }));
+  $('ptsCancel').textContent = s.cancel; $('ptsCancel').onclick = () => $('pts').close();
+  $('pts').showModal();
 }
 $('pickNous').onclick = () => tisaBy('nous');
 $('pickEux').onclick = () => tisaBy('eux');
@@ -181,7 +209,7 @@ $('kreekVal').onchange = (e) => { const v = Number(e.target.value); if (Number.i
 
 $('mode').onchange = (e) => { mode = e.target.value; setKreek(); };
 $('tisaType').onchange = (e) => { tisaType = e.target.value; render(); };
-$('tisaCont').onchange = (e) => { tisaCont = e.target.checked; render(); };
+$('tisaCont').onchange = (e) => { if (mode === 'dozen') tisaCont = e.target.checked; else centPts = e.target.checked; render(); };
 $('dbbOn').onchange = (e) => { dbbOn = e.target.checked; setKreek(); };
 $('c50On').onchange = (e) => { c50On = e.target.checked; setKreek(); };
 $('dzReset').onclick = () => { dz = newDozen(); $('set').close(); render(); };
