@@ -96,7 +96,7 @@ function renderSheet(s, w, pend) {
     // a تيسة (or anything but a plain +1 to the winner) changed the dozen: show it in red between two pen lines
     const plain = dA + dB === 1 && (h.winner === 'nous' ? dA : dB) === 1;
     const dl = plain ? '' : `<div class="r dl"><div><span class="n" dir="ltr">${sg(dA)}</span></div><div class="tag">${esc(s.tisa)}</div><div><span class="n" dir="ltr">${sg(dB)}</span></div></div><div class="hsep" aria-hidden="true">${PEN}</div>`;
-    return `<section class="past${wc(h.winner)}">${hn(i)}${rows.join('')}<div class="hsep" aria-hidden="true">${PEN}</div><div class="r ft"><div><span class="n">${ft.nous}</span></div><div></div><div><span class="n">${ft.eux}</span></div></div>${dl ? '<div class="hsep" aria-hidden="true">' + PEN + '</div>' + dl : ''}</section>`;
+    return `<section class="past${wc(h.winner)}">${hn(i)}${rows.join('')}<div class="r ft"><div><span class="n">${ft.nous}</span></div><div></div><div><span class="n">${ft.eux}</span></div></div><div class="hsep" aria-hidden="true">${PEN}</div>${dl}</section>`; // the pen line closes the hundred, right above the next one
   }).join('');
   const [rows, off] = rowsOf(state, true), n = state.rounds.length;
   if (pend) {
