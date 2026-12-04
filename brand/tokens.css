@@ -1,13 +1,13 @@
-/* بيلان — design tokens. Default palette P2 «القلم» (ballpoint blue). P1 «وطنية» = optional theme: <html data-pal="p1">. Fonts (OFL): Marhey 300–700, Alexandria 100–900, Mali 700 (numbers).
+/* بيلان — design tokens. Default palette P2 «القلم» (ballpoint blue). P1 «وطنية» = optional theme: <html data-pal="p1">. Fonts (OFL): Marhey 300–700, Alexandria 100–900, Cairo 700 (numbers).
    Night = <html data-theme="night">. */
 @font-face{font-family:"Marhey";src:url(fonts/Marhey-Arabic-VF.woff2) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC}
 @font-face{font-family:"Marhey";src:url(fonts/Marhey-Latin-VF.woff2) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:"Alexandria";src:url(fonts/Alexandria-Arabic-VF.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC}
 @font-face{font-family:"Alexandria";src:url(fonts/Alexandria-Latin-VF.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:"Mali";src:url(fonts/Mali-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Cairo";src:url(fonts/Cairo-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{
   /* type: display = wordmark, headings, buttons, dialog titles · ui = small text under ~15px · num = all numbers */
-  --font-display:"Marhey","Alexandria",system-ui,sans-serif; --font-ui:"Alexandria",system-ui,sans-serif; --font-num:"Mali","Alexandria",cursive;
+  --font-display:"Marhey","Alexandria",system-ui,sans-serif; --font-ui:"Alexandria",system-ui,sans-serif; --font-num:"Cairo","Alexandria",cursive;
   /* 60 — ground */
   --paper:#FFFFFF; --rule:#D6DEEE; --card:#FFFFFF; --field:#F3F5FA; --dock:#F7F9FC; --edge:#D9DFEC;
   /* 30 — ink */
