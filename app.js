@@ -42,52 +42,80 @@ function fillEmpty(c) {
   return 'ok';
 }
 
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const QUAD = '<svg class="qd" aria-hidden="true"><use href="#s-quad"/></svg>';
+const COI = '<svg class="ci x2" aria-hidden="true"><use href="#s-coinche"/></svg>';
+const WARN = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>';
+const isSuit = (c) => c === 'suit' || SUITS.includes(c);
+
+// the ruled sheet: one row per round with the RUNNING totals; the last row is the big current one
+function renderSheet(s, w, pend) {
+  const rows = [], n = state.rounds.length;
+  const tag = (r) => {
+    if (r.capot) return `<div class="tag"><span class="kb">${esc(s.capotTag)}</span></div>`;
+    const inner = (r.contract ? (isSuit(r.contract) ? QUAD.replace('aria-hidden="true"', `aria-label="${esc(s.tribes)}"`) : `<span>${esc(s.santou.replace(/ \/ /, '/'))}</span>`) : '') + (r.coinche ? COI : '');
+    return inner ? `<div class="tag">${inner}</div>` : '<div></div>';
+  };
+  const row = (t, mid, cur, i) => {
+    const tap = i != null && capotMarkable(state.rounds[i]);
+    return `<div class="r${cur ? ' cur' : ''}${tap ? ' tap' : ''}"${tap ? ` data-i="${i}" role="button" tabindex="0" aria-label="${esc(s.tapCapot)}"` : ''}><div><span class="n">${t.nous}</span></div>${mid}<div><span class="n">${t.eux}</span></div></div>`;
+  };
+  const off = state.kreek > 0 ? 1 : 0;
+  if (off) rows.push(row(totals({ ...state, rounds: [] }), '<div></div>', false));
+  state.rounds.forEach((r, i) => rows.push(row(totals({ ...state, rounds: state.rounds.slice(0, i + 1) }), tag(r), false, i)));
+  if (n) rows[rows.length - 1] = rows[rows.length - 1].replace('class="r', 'class="r cur');
+  if (pend) {
+    rows.splice(Math.min(state.tisa.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(s.tisaPending(s[state.tisa.team]))}</div>`);
+  }
+  let html = rows.join('');
+  if (!n && !pend) html += `<div class="empty"><img class="mk-l" src="brand/mark-light.svg" alt=""><img class="mk-d" src="brand/mark-dark.svg" alt=""><b>${esc(s.emptyT)}</b><span>${esc(s.emptyP)}</span></div>`;
+  if (w) html += `<div class="win"><b>${esc(s.wins(w))}</b><svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M196 8 Q100 10 4 4"/></svg></div>`;
+  $('sheet').innerHTML = html;
+  $('sheet').querySelectorAll('.r.tap').forEach((el) => { el.onclick = () => askCapot(Number(el.dataset.i)); el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); askCapot(Number(el.dataset.i)); } }; });
+  requestAnimationFrame(() => { $('sheet').scrollTop = $('sheet').scrollHeight; });
+}
+
 function render() {
   const s = t();
   document.documentElement.lang = lang;
   document.documentElement.dir = s.dir;
   const tot = totals(state), w = winner(state);
-  $('scoreNous').textContent = tot.nous; $('scoreEux').textContent = tot.eux;
   $('lblNous').textContent = $('inNousL').textContent = s.nous;
   $('lblEux').textContent = $('inEuxL').textContent = s.eux;
-  $('ctLabel').textContent = s.contract;
+  $('cbtns').setAttribute('aria-label', s.contract);
   $('cbtns').replaceChildren(...CONTRACTS.map((c) => {
     const b = document.createElement('button');
-    b.textContent = s[c];
-    b.className = 'chip' + (c === contract ? ' on' : '');
+    b.type = 'button';
+    b.className = 'chip' + (c === 'suit' ? ' q' : '');
+    b.setAttribute('aria-pressed', c === contract);
+    b.innerHTML = c === 'suit' ? QUAD + esc(s.tribes) : esc(s.santou);
     b.onclick = () => { contract = contract === c ? null : c; render(); }; // tap again = no contract
     return b;
   }));
   $('save').textContent = s.save; $('save').disabled = !!w;
-  $('msg').textContent = msg;
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
   const pend = !w && state.tisa;
-  $('banner').textContent = w ? s.wins(w) : tie ? s.tie : pend ? s.tisaPending(s[state.tisa.team]) : '';
-  $('banner').hidden = !(w || tie || pend);
+  const note = msg || (tie ? s.tie : '');
+  $('msg').innerHTML = note ? WARN : ''; $('msg').append(note);
   const dzw = mode === 'dozen' && dozenWinner(dz);
+  $('ttl').textContent = mode === 'dozen' ? s.hundredN((dz.n || 0) + 1) : s.hundredT;
+  $('sub').textContent = dzw ? s.dzWins(s[dzw]) : mode === 'dozen' ? s.dzTo12 : ''; $('sub').className = dzw ? 'dw' : '';
   $('dzLine').hidden = mode !== 'dozen';
-  $('dzLine').textContent = dzw ? s.dzWins(s[dzw]) : `${s.dozen}: ${s.nous} ${dz.nous} - ${dz.eux} ${s.eux}`;
-  $('undo').textContent = s.undo; $('tisa').textContent = s.tisa;
+  $('dzLine').innerHTML = `<span>${dz.nous}</span><i>-</i><span>${dz.eux}</span>`; $('dzLine').setAttribute('aria-label', s.dzAria(dz.nous, dz.eux));
+  renderSheet(s, w, pend);
+  $('undoT').textContent = s.undo; $('tisa').textContent = s.tisa;
   $('tisa').disabled = !!w || !!state.tisa;
   $('kabta').textContent = s.kabta; $('kabta').disabled = !!w;
   renderDeal(s, w);
   $('newm').textContent = mode === 'dozen' && w && !dzw ? s.nextMatch : s.newMatch;
   $('modeL').textContent = s.modeL; $('dzReset').textContent = s.dzReset; $('dzReset').hidden = mode !== 'dozen';
   $('mode').replaceChildren(new Option(s.modeCent, 'cent', false, mode !== 'dozen'), new Option(s.modeDozen, 'dozen', false, mode === 'dozen'));
-  $('histT').textContent = s.rounds;
-  $('hist').replaceChildren(...(state.rounds.length ? state.rounds.map((r, i) => {
-    const li = document.createElement('li');
-    const tag = [r.contract && s[r.contract], r.coinche && s.coinche, r.capot && s.capotTag].filter(Boolean).join(' + ');
-    li.textContent = `${s.round} ${i + 1}: ${s.nous} ${r.nous} - ${r.eux} ${s.eux}${tag ? ` (${tag})` : ''}`;
-    if (capotMarkable(r)) { li.className = 'tap'; li.onclick = () => askCapot(i); } // shortcut: dotted underline until the redesign shows it better
-    return li;
-  }) : [Object.assign(document.createElement('li'), { textContent: s.noRounds })]));
   $('setT').textContent = s.settings; $('langL').textContent = s.language; $('setClose').textContent = s.close;
-  $('pickT').textContent = s.tisaPick; $('pickCancel').textContent = s.cancel;
-  $('askT').textContent = s.askContract; $('askSuit').textContent = s.suit; $('askSan').textContent = s.santou; $('askCancel').textContent = s.cancel;
-  $('pickNous').textContent = s.nous; $('pickEux').textContent = s.eux;
+  $('pickT').textContent = s.tisaPick; $('pickCancel').textContent = s.cancel; $('dealCancel').textContent = s.cancel;
+  $('askT').textContent = s.askContract; $('askSuit').innerHTML = QUAD + esc(s.tribes) + '<small>16</small>'; $('askSan').innerHTML = esc(s.santou) + '<small>26</small>'; $('askCancel').textContent = s.cancel;
+  $('pickNous').innerHTML = esc(s.nous) + `<small>${tot.nous}</small>`; $('pickEux').innerHTML = esc(s.eux) + `<small>${tot.eux}</small>`;
   $('kreekL').textContent = s.kreek; $('kreekOn').checked = kreekOn; $('kreekVal').value = kreekVal; $('kreekVal').hidden = !kreekOn; // value field only when kreek is on
-  $('tisaTypeL').textContent = s.tisaTypeL; $('tisaTypeL').hidden = $('tisaType').hidden = mode !== 'dozen';
+  $('tisaTypeL').textContent = s.tisaTypeL; $('tisaRow').hidden = mode !== 'dozen';
   $('tisaType').replaceChildren(new Option(s.p2m2, 'p2m2', false, tisaType === 'p2m2'), new Option(s.p7, 'p7', false, tisaType === 'p7'));
   $('tisaContL').textContent = mode === 'dozen' ? s.tisaContDozen : s.tisaContCent; $('tisaCont').checked = mode === 'dozen' ? tisaCont : centPts;
   $('dbbL').textContent = s.dbb + s.dbbNote2; $('dbbOn').checked = dbbOn;
@@ -147,7 +175,7 @@ function kbTeam(team) {
 $('kabta').onclick = () => {
   const s = t();
   $('kbT').textContent = s.kbQ; $('kbCancel').textContent = s.cancel;
-  $('kbTeams').replaceChildren(...['nous', 'eux'].map((team) => Object.assign(document.createElement('button'), { className: 'chip', textContent: s[team], onclick: () => kbTeam(team) })));
+  $('kbTeams').replaceChildren(...['nous', 'eux'].map((team) => Object.assign(document.createElement('button'), { type: 'button', className: 'big', textContent: s[team], onclick: () => kbTeam(team) })));
   [...$('kbTeams').children].forEach((b, i) => (b.dataset.team = ['nous', 'eux'][i]));
   $('kbT2').hidden = $('kbOpts').hidden = true;
   $('kb').showModal();
@@ -181,7 +209,7 @@ function advance() {
   if (dozenWinner(dz)) return render();
   if (ts && w !== ts.team && ts.type === 'p7') return askP7(ts.team); // scorer chooses +6/+0 or +7/+1
   prev = { state, dz };
-  dz = ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team)) : recordWin(dz, w);
+  dz = hundredDone(ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team)) : recordWin(dz, w));
   state = after(w); msg = t().wins(w); render();
 }
 $('tisa').onclick = () => (mode === 'dozen' && !tisaAsked ? askTisaRules() : $('pick').showModal());
@@ -202,7 +230,7 @@ function askTisaRules() {
 function tisaBy(team) {
   $('pick').close();
   if (mode !== 'dozen') return centTisa(team);
-  if (!tisaCont) { prev = { state, dz }; dz = applyDelta(dz, team, tisaDelta(tisaType, null)); state = after(team); }
+  if (!tisaCont) { prev = { state, dz }; dz = hundredDone(applyDelta(dz, team, tisaDelta(tisaType, null))); state = after(team); }
   else state = { ...state, tisa: { team, type: tisaType, at: state.rounds.length } };
   render();
 }
@@ -238,7 +266,7 @@ $('pickEux').onclick = () => tisaBy('eux');
 function askP7(maker) {
   const s = t(), m = s[maker], o = s[other(maker)];
   $('p7T').textContent = s.p7Q(m); $('p7A').textContent = s.p7A(m, o); $('p7B').textContent = s.p7B(m, o);
-  const pick = (c) => { prev = { state, dz }; dz = applyDelta(dz, maker, tisaDelta('p7', false, c)); state = after(other(maker)); $('p7').close(); render(); };
+  const pick = (c) => { prev = { state, dz }; dz = hundredDone(applyDelta(dz, maker, tisaDelta('p7', false, c))); state = after(other(maker)); $('p7').close(); render(); };
   $('p7A').onclick = () => pick('a'); $('p7B').onclick = () => pick('b');
   $('p7').showModal();
 }
@@ -246,32 +274,45 @@ $('pickCancel').onclick = () => $('pick').close();
 $('gear').onclick = () => $('set').showModal();
 $('setClose').onclick = () => $('set').close();
 $('lang').onchange = (e) => { lang = e.target.value; render(); };
-// Dealer arrow. Seats on screen: 0 bottom (the scorer, نحن), 1 right (هومه), 2 top (نحن), 3 left (هومه).
-// The deal passes to the right after every round: bottom -> right -> top -> left.
+// Dealer compass. App seats: 0 bottom (you, نحن), 1 right (هومه), 2 top (نحن), 3 left (هومه).
+// The deal passes to the right after every round: bottom -> right -> top -> left (same order as brand/compass.js).
 // state.deal = seat that dealt round 1; state.after = winner of the last hundred (they choose the dealer).
+const SEATS = ['bottom', 'right', 'top', 'left'];
 const SEAT_TEAM = ['nous', 'eux', 'nous', 'eux'];
+const hundredDone = (d) => ({ ...d, n: (d.n || 0) + 1 }); // hundreds played in this dozen (the title shows the next number)
 const after = (w) => ({ ...fresh(), after: w });
+const curSeat = () => (state.deal != null ? (((state.deal + state.rounds.length) % 4) + 4) % 4 : null);
 function renderDeal(s, w) {
-  const set = state.deal != null, n = state.rounds.length;
-  const cur = set ? (((state.deal + n) % 4) + 4) % 4 : null;
-  const choosing = !set && state.after && !n; // the winners pick which of them deals
-  for (const b of $('deal').querySelectorAll('button[data-seat]')) {
-    const seat = Number(b.dataset.seat);
-    b.textContent = s[SEAT_TEAM[seat]];
-    b.className = seat === cur ? 'on' : choosing && SEAT_TEAM[seat] === state.after ? 'pick' : '';
-    b.disabled = !!w || (choosing && SEAT_TEAM[seat] !== state.after);
-  }
-  // keep turning the same way: one quarter turn per round
-  $('arrow').style.transform = `rotate(${set ? -90 * (state.deal + n) : 0}deg)`;
-  $('arrow').className = set ? '' : 'off';
-  $('dealMsg').textContent = w ? '' : set ? s.dealNow : choosing ? s.dealWin(s[state.after]) : s.dealQ;
+  const cur = curSeat(), btn = $('dealBtn'), key = cur == null ? '' : SEATS[cur];
+  const label = cur == null ? `<b>${esc(s.dealAsk)}</b>` : `${esc(s.deals)}<b>${esc(s.seats[cur])}</b>`;
+  btn.disabled = !!w;
+  if (btn.dataset.seat === key && btn.firstChild) return void (btn.lastChild.innerHTML = label);
+  const svg = btn.querySelector('.compass');
+  if (svg && key && btn.dataset.seat) { stepCompass(svg, 52, key); btn.lastChild.innerHTML = label; }
+  else btn.innerHTML = compass(52, key || undefined) + `<span>${label}</span>`;
+  btn.dataset.seat = key;
 }
-// tap the arrow: the deal moves to the next player on the right (a skipped or swapped deal)
-$('arrow').onclick = () => { state = { ...state, deal: state.deal == null ? -state.rounds.length : state.deal + 1 }; render(); };
-for (const b of $('deal').querySelectorAll('button[data-seat]')) {
-  // tap a seat: that player deals now (also fixes a mistake mid-hundred)
-  b.onclick = () => { state = { ...state, deal: (((Number(b.dataset.seat) - state.rounds.length) % 4) + 4) % 4 }; render(); };
+// choose the dealer's seat now (also fixes a mistake mid-hundred)
+const setDealer = (seat) => { state = { ...state, deal: (((seat - state.rounds.length) % 4) + 4) % 4 }; $('dealD').close(); render(); };
+function askDealer() {
+  const s = t(), n = state.rounds.length, win = state.after && !n;
+  $('dealT').textContent = win ? s.dealWinQ : s.dealFirstQ; $('dealP').textContent = win ? s.dealWin(s[state.after]) : s.dealFirstP;
+  $('dealSeats').replaceChildren(...[0, 1, 2, 3].filter((seat) => !win || SEAT_TEAM[seat] === state.after).map((seat) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.innerHTML = compass(56, SEATS[seat]) + esc(s.seats[seat]) + `<small>${esc(s[SEAT_TEAM[seat]])}</small>`;
+    b.onclick = () => setDealer(seat);
+    return b;
+  }));
+  $('dealD').showModal();
 }
+// tap the compass: the deal moves to the next player on the right; with no dealer yet, ask who deals
+$('dealBtn').onclick = () => (state.deal == null ? askDealer() : (state = { ...state, deal: state.deal + 1 }, render()));
+$('dealCancel').onclick = () => $('dealD').close();
+// tap outside a sheet = close it (the first-run intro must be answered)
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', (e) => {
+  const r = d.getBoundingClientRect();
+  if (e.target === d && d.id !== 'intro' && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
+});
 
 // kreek change applies to the current match too
 const setKreek = () => { state = { ...state, kreek: kreek(), dbb: dbbFlag(), c50: c50On && black() }; render(); };

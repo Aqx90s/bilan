@@ -1,0 +1,39 @@
+/* بيلان — design tokens. Default palette P2 «القلم» (ballpoint blue). P1 «وطنية» = optional theme: <html data-pal="p1">.
+   Night = <html data-theme="night">. */
+@font-face{font-family:"Readex Pro";src:url(fonts/ReadexPro-VF.woff2) format("woff2");font-weight:160 700;font-display:swap}
+@font-face{font-family:"Kalam";src:url(fonts/Kalam-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  /* 60 — ground */
+  --paper:#FFFFFF; --rule:#D6DEEE; --card:#FFFFFF; --field:#F3F5FA; --dock:#F7F9FC; --edge:#D9DFEC;
+  /* 30 — ink */
+  --ink:#1F3FA6; --ink-soft:#5B6B9E; --text:#14213D; --muted:#56607A; --sel:#1F3FA6; --on-sel:#FFFFFF;
+  /* 10 — accent */
+  --gold:#E3A719; --gold-press:#C98F0B; --on-gold:#14213D; --up:#9A6408;
+  /* signal (outside the split) */
+  --red:#C62A2A; --suit-red:#C62A2A;
+  /* teams (logo colours, compass) */
+  --tA:#0B6B46; --tA-deep:#0B6B46; --tB:#E3A719; --tB-deep:#9A6408;
+  --scrim:rgba(20,33,61,.38);
+  --shadow-pop:0 18px 48px rgba(20,33,61,.22),0 2px 6px rgba(20,33,61,.08);
+  --r-sm:10px; --r-md:12px; --r-lg:14px; --r-xl:16px; --r-dlg:22px;
+  --line:44px;
+  --ease-out:cubic-bezier(0.22,1,0.36,1); --ease-in:cubic-bezier(0.4,0,1,1); --ease-cam:cubic-bezier(0.65,0,0.35,1); --ease-pen:cubic-bezier(0.45,0,0.2,1);
+}
+[data-theme=night]{
+  --paper:#121A2E; --rule:#22304D; --card:#1A2440; --field:#121A2E; --dock:#161F38; --edge:#2A3757;
+  --ink:#C4D2F2; --ink-soft:#8A97B8; --text:#E8EDF8; --muted:#9AA6C2; --sel:#C4D2F2; --on-sel:#121A2E;
+  --gold:#E8B53A; --gold-press:#D29F22; --on-gold:#14213D; --up:#E8B53A;
+  --red:#E5594F; --suit-red:#EF7A70;
+  --tA:#4CC38A; --tA-deep:#4CC38A; --tB:#E8B53A; --tB-deep:#E8B53A;
+  --scrim:rgba(4,8,18,.6);
+}
+[data-pal=p1]{
+  --rule:#D3E5DB; --field:#F2F7F4; --dock:#F6FAF8; --edge:#D5E2DA;
+  --ink:#0B6B46; --ink-soft:#4F7A66; --text:#10201A; --muted:#4D5F56; --sel:#0B6B46; --on-gold:#10201A;
+  --scrim:rgba(16,32,26,.38);
+}
+[data-pal=p1][data-theme=night]{
+  --paper:#0F1A16; --rule:#1E3329; --card:#16261F; --field:#0F1A16; --dock:#132219; --edge:#26402F;
+  --ink:#7FD8A8; --ink-soft:#8FB3A1; --text:#E6EFE9; --muted:#9FB8AB; --sel:#7FD8A8; --on-sel:#0F1A16;
+  --scrim:rgba(3,8,6,.6);
+}
