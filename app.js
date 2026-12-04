@@ -182,7 +182,18 @@ function intro(step) {
   } else {
     $('introT').textContent = s.kreekQ; $('introA').textContent = s.withKreek(kreekVal); $('introB').textContent = s.noKreek;
     const done = (on) => { kreekOn = on; if (!state.rounds.length) state = fresh(); d.close(); render(); };
-    $('introA').onclick = () => done(true);
+    // with kreek: show its value (default 26), editable, then start
+    $('introA').onclick = () => {
+      $('introK').hidden = false; $('introValL').textContent = s.kreekValL;
+      $('introVal').value = kreekVal; $('introGo').textContent = s.start; $('introVal').focus();
+    };
+    const go = (e) => {
+      e?.preventDefault();
+      const v = Number($('introVal').value);
+      if (Number.isInteger(v) && v > 0 && v < 100) kreekVal = v;
+      done(true);
+    };
+    $('introGo').onclick = go; $('introF').onsubmit = go;
     $('introB').onclick = () => done(false);
   }
   d.addEventListener('cancel', (ev) => ev.preventDefault()); // must answer
