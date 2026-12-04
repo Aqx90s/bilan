@@ -160,14 +160,14 @@ console.log('tisa and dbb checks passed');
   console.log('kreek loss checks passed');
 }
 
-// الفراج with coinche: only a marked capot ends the hundred
+// الفراج with coinche: only a capot marked by tapping the round ends the hundred
 {
   let m = L.newMatch(0, false, true);
-  assert.equal(L.coincheCapotMatters(m, { nous: 0, eux: 32 }), true);
-  const plain = L.addRound(m, { nous: 0, eux: 32, coinche: true }).state;
+  assert.equal(L.fillOther(32, 'suit', false), 0);
+  const plain = L.addRound(m, { nous: 0, eux: 32, contract: 'suit', coinche: true }).state;
   assert.equal(L.winner(plain), null);
-  const cap = L.addRound(m, { nous: 0, eux: 32, coinche: true, capot: true }).state;
-  assert.equal(L.winner(cap), 'eux');
-  assert.equal(L.coincheCapotMatters(L.newMatch(26, false, false), { nous: 0, eux: 52 }), false);
+  assert.equal(L.capotMarkable(plain.rounds[0]), true);
+  assert.equal(L.winner(L.toggleCapot(plain, 0)), 'eux');
+  assert.equal(L.winner(L.toggleCapot(L.toggleCapot(plain, 0), 0)), null);
   console.log('coinche capot checks passed');
 }

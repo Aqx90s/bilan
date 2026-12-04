@@ -1,4 +1,4 @@
-import { CONTRACTS, SUITS, addRound, newDozen, recordWin, dozenWinner, fillOther, coincheCapotMatters, endMatch, tisaDelta, applyDelta, other, validSums, newMatch, totals, undo, winner } from './logic.js';
+import { CONTRACTS, SUITS, addRound, newDozen, recordWin, dozenWinner, fillOther, capotMarkable, toggleCapot, endMatch, tisaDelta, applyDelta, other, validSums, newMatch, totals, undo, winner } from './logic.js';
 import { STRINGS } from './strings.js';
 
 const KEY = 'belote-mr-v1';
@@ -24,7 +24,7 @@ const dbbFlag = () => dbbOn && (mode === 'dozen' || black());
 const fresh = () => newMatch(kreek(), dbbFlag(), c50On && black());
 let prev = null; // last finished hundred in the dozen, for undo
 if (!saved?.state) state = fresh();
-let contract = null, coinche = false, msg = '';
+let contract = null, msg = '';
 const t = () => STRINGS[lang];
 const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn2: dbbOn, c50On, tisaAsked, centPts, centAsked }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
@@ -35,7 +35,7 @@ function fillEmpty(c) {
   const n = $('nous'), e = $('eux');
   if ((n.value === '') === (e.value === '')) return 'ok';
   const [from, to] = n.value === '' ? [e, n] : [n, e];
-  const v = fillOther(num(from), c, coinche);
+  const v = fillOther(num(from), c, false);
   if (v === undefined) return 'ask';
   if (v === null) return 'bad';
   to.value = v;
@@ -58,8 +58,6 @@ function render() {
     b.onclick = () => { contract = contract === c ? null : c; render(); }; // tap again = no contract
     return b;
   }));
-  $('coinche').textContent = s.coinche;
-  $('coinche').className = 'chip' + (coinche ? ' on' : '');
   $('save').textContent = s.save; $('save').disabled = !!w;
   $('msg').textContent = msg;
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
@@ -77,8 +75,9 @@ function render() {
   $('histT').textContent = s.rounds;
   $('hist').replaceChildren(...(state.rounds.length ? state.rounds.map((r, i) => {
     const li = document.createElement('li');
-    const tag = [r.contract && s[r.contract], r.coinche && s.coinche].filter(Boolean).join(' + ');
+    const tag = [r.contract && s[r.contract], r.coinche && s.coinche, r.capot && s.capotTag].filter(Boolean).join(' + ');
     li.textContent = `${s.round} ${i + 1}: ${s.nous} ${r.nous} - ${r.eux} ${s.eux}${tag ? ` (${tag})` : ''}`;
+    if (capotMarkable(r)) { li.className = 'tap'; li.onclick = () => askCapot(i); } // shortcut: dotted underline until the redesign shows it better
     return li;
   }) : [Object.assign(document.createElement('li'), { textContent: s.noRounds })]));
   $('setT').textContent = s.settings; $('langL').textContent = s.language; $('setClose').textContent = s.close;
@@ -101,22 +100,22 @@ for (const id of ['nous', 'eux']) {
   // each field sits in its own <form> so Android shows Done (not Next); Done submits it
   $(id).form.addEventListener('submit', (e) => { e.preventDefault(); $(id).blur(); save(contract); });
 }
-$('coinche').onclick = () => { coinche = !coinche; render(); };
-function save(c, capot) {
+// Tap a coinche round (32 / 52 against 0) to mark or unmark it as a كبطة (for الفراج).
+function askCapot(i) {
+  const s = t(), was = !!state.rounds[i].capot;
+  $('cfT').textContent = s.capotQ; $('cfMsg').textContent = s.capotNote;
+  $('cfYes').textContent = s.capotYes; $('cfNo').textContent = s.capotNo;
+  $('cfYes').onclick = () => { $('cf').close(); if (!was) { state = toggleCapot(state, i); render(); } };
+  $('cfNo').onclick = () => { $('cf').close(); if (was) { state = toggleCapot(state, i); render(); } };
+  $('cf').showModal();
+}
+function save(c) {
   const f = winner(state) ? 'ok' : fillEmpty(c);
   if (f === 'ask') return $('ask').showModal();
-  if (f === 'bad') { msg = c ? t().sumMsg(num($($('nous').value === '' ? 'eux' : 'nous')), validSums(c, coinche)) : t().fillBoth; return render(); }
+  if (f === 'bad') { msg = c ? t().sumMsg(num($($('nous').value === '' ? 'eux' : 'nous')), validSums(c, false)) : t().fillBoth; return render(); }
   const r = { nous: num($('nous')), eux: num($('eux')) };
-  // الفراج: a coinche 32 / 52 against 0 counts only if the team took no trick at all
-  if (capot === undefined && !winner(state) && coincheCapotMatters(state, r)) {
-    const s = t();
-    $('cfT').textContent = s.capotQ; $('cfMsg').textContent = s.capotNote;
-    $('cfYes').textContent = s.capotYes; $('cfNo').textContent = s.capotNo;
-    $('cfYes').onclick = () => { $('cf').close(); save(c, true); };
-    $('cfNo').onclick = () => { $('cf').close(); save(c, false); };
-    return $('cf').showModal();
-  }
-  const o = addRound(state, { ...r, contract: c, coinche, capot: !!capot });
+  const coinche = r.nous + r.eux === 32 || r.nous + r.eux === 52; // the total tells a coinche
+  const o = addRound(state, { ...r, contract: c, coinche });
   if (o.error) { msg = o.error === 'capot' ? t().capotMsg(o.sum) : o.error === 'sum' ? t().sumMsg(o.sum, o.valid) : ''; return render(); }
   state = o.state; msg = ''; $('nous').value = $('eux').value = '';
   if (mode === 'dozen' && winner(state)) return advance(); // dozen moves on at once

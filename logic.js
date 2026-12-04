@@ -47,6 +47,7 @@ export function autofill(typed, contract, coinche) {
 const ALONE_ZERO = [25, 26, 32, 35, 52];
 // Other team's score when only one is typed. undefined = ask the contract; null = impossible.
 export function fillOther(typed, contract, coinche) {
+  if (typed === 32 || typed === 52) return 0; // a coinche is never split
   if (contract) return autofill(typed, contract, coinche);
   if (!isInt(typed)) return null;
   return ALONE_ZERO.includes(typed) ? 0 : undefined;
@@ -71,13 +72,9 @@ export function c50Loser(state) {
   return null;
 }
 
-// Would this coinche round (32 / 52 against 0) end the hundred by الفراج if it was a capot?
-export function coincheCapotMatters(state, { nous, eux }) {
-  const sum = nous + eux;
-  if (!state.c50 || (sum !== 32 && sum !== 52) || (nous !== 0 && eux !== 0)) return false;
-  const victim = nous === 0 ? 'nous' : 'eux';
-  return state.rounds.reduce((a, r) => a + r[victim], 0) <= 50;
-}
+// A coinche 32 / 52 against 0 may be a capot: the scorer marks it by tapping the round.
+export const capotMarkable = (r) => (r.nous + r.eux === 32 || r.nous + r.eux === 52) && (r.nous === 0 || r.eux === 0);
+export const toggleCapot = (state, i) => ({ ...state, rounds: state.rounds.map((r, j) => (j === i ? { ...r, capot: !r.capot } : r)) });
 
 export function dbbLoser(state) {
   const [a, b] = state.rounds;
