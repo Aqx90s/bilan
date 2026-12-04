@@ -83,7 +83,7 @@ function render() {
   $('pickT').textContent = s.tisaPick; $('pickCancel').textContent = s.cancel;
   $('askT').textContent = s.askContract; $('askSuit').textContent = s.suit; $('askSan').textContent = s.santou; $('askCancel').textContent = s.cancel;
   $('pickNous').textContent = s.nous; $('pickEux').textContent = s.eux;
-  $('kreekL').textContent = s.kreek; $('kreekOn').checked = kreekOn; $('kreekVal').value = kreekVal; $('kreekVal').disabled = !kreekOn;
+  $('kreekL').textContent = s.kreek; $('kreekOn').checked = kreekOn; $('kreekVal').value = kreekVal; $('kreekVal').hidden = !kreekOn; // value field only when kreek is on
   $('tisaTypeL').textContent = s.tisaTypeL; $('tisaTypeL').hidden = $('tisaType').hidden = mode !== 'dozen';
   $('tisaType').replaceChildren(new Option(s.p2m2, 'p2m2', false, tisaType === 'p2m2'), new Option(s.p7, 'p7', false, tisaType === 'p7'));
   $('tisaContL').textContent = mode === 'dozen' ? s.tisaContDozen : s.tisaContCent; $('tisaCont').checked = tisaCont;
