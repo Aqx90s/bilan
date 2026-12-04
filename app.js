@@ -12,6 +12,7 @@ let state = saved?.state || newMatch(kreek());
 let mode = saved?.mode ?? null; // null = first run, ask
 let dz = saved?.dz || newDozen();
 let tisaType = saved?.tisaType ?? 'p2m2', tisaCont = saved?.tisaCont ?? true;
+let tisaAsked = saved?.tisaAsked ?? false; // dozen: ask the tisa rules on the first tisa
 // DBB and the 50 rule: on by default, only apply with no kreek (السوداء)
 // dbbOn2: the old default was off, start everyone on the new default
 let dbbOn = saved?.dbbOn2 ?? true, c50On = saved?.c50On ?? true;
@@ -23,7 +24,7 @@ let prev = null; // last finished hundred in the dozen, for undo
 if (!saved?.state) state = fresh();
 let contract = null, coinche = false, msg = '';
 const t = () => STRINGS[lang];
-const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn2: dbbOn, c50On }));
+const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn2: dbbOn, c50On, tisaAsked }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
 
 // On save: if only one score is typed, fill the other from the contract's total.
@@ -138,7 +139,21 @@ function advance() {
   dz = ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team)) : recordWin(dz, w);
   state = fresh(); msg = t().wins(t()[w]); render();
 }
-$('tisa').onclick = () => $('pick').showModal();
+$('tisa').onclick = () => (mode === 'dozen' && !tisaAsked ? askTisaRules() : $('pick').showModal());
+// first tisa in the dozen: rule, then continue or stop; saved to settings
+function askTisaRules() {
+  const s = t(), d = $('intro');
+  $('introK').hidden = true; $('introNote').textContent = s.tisaNote;
+  $('introT').textContent = s.tisaTypeQ; $('introA').textContent = s.p2m2; $('introB').textContent = s.p7;
+  const step2 = (type) => {
+    tisaType = type;
+    $('introT').textContent = s.tisaContQ; $('introA').textContent = s.yesCont; $('introB').textContent = s.noStop;
+    const fin = (cont) => { tisaCont = cont; tisaAsked = true; d.close(); render(); $('pick').showModal(); };
+    $('introA').onclick = () => fin(true); $('introB').onclick = () => fin(false);
+  };
+  $('introA').onclick = () => step2('p2m2'); $('introB').onclick = () => step2('p7');
+  d.showModal();
+}
 function tisaBy(team) {
   $('pick').close();
   if (mode !== 'dozen') state = endMatch(state, team); // hundred: ends for the maker
