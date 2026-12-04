@@ -33,23 +33,26 @@ input,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:2.5px solid var(--ink);outline-offset:2px;border-radius:10px}
 .app{height:100dvh;max-width:480px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) var(--dh,auto);transition:grid-template-rows .28s var(--ease-out);position:relative;--bg:var(--line)}
-.app.ov{--bg:calc(var(--line)*var(--z,.5))}
+.app.ov{--bg:calc(var(--line)*var(--z,.5));--band:transparent}
 svg.i{width:20px;height:20px;flex:none}
 .mk-d{display:none}[data-theme=night] .mk-d{display:inline}[data-theme=night] .mk-l{display:none}
 /* header */
 .hdr{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 14px 4px}
 .hdr .sp{flex:1}
 .deal{width:128px;height:58px;flex:none}
-.mode{height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--edge);background:var(--card);font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}.mode.dw{color:var(--ink);border-color:var(--ink)}
+.mode{min-height:36px;width:104px;padding:4px 10px;border-radius:12px;border:1.5px solid var(--edge);background:var(--card);font-family:var(--font-ui);font-size:12.5px;line-height:1.25;font-weight:600;color:var(--muted)} /* narrow (may wrap to 2 lines) so the team labels keep their columns */.mode.dw{color:var(--ink);border-color:var(--ink)}
 .deal{display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 9px 3px 3px;border-radius:14px;border:1.5px solid var(--edge);background:var(--card);text-align:start}
 .deal span{font-size:12px;line-height:1.25;color:var(--muted)}.deal span b{display:block;font-size:14px;white-space:nowrap;color:var(--text);font-weight:600}
 .compass .ind{transition:transform .34s var(--ease-out),opacity .34s var(--ease-out)}
 .ib{width:58px;height:58px;flex:none;display:grid;place-items:center;border-radius:14px;border:1.5px solid var(--edge);background:var(--card)}.ib svg.i{width:24px;height:24px}
-.cols{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:0 16px;padding:0 0 6px;border-bottom:1.5px solid var(--edge);font-size:16px;font-weight:600}
-.tm{display:flex;align-items:baseline;justify-content:center;gap:.45em}.tm.a{--tc:var(--tA)}.tm.b{--tc:var(--tB-deep)}
+/* team columns: a light band behind each team, from the labels down the sheet (same columns as the rows: 16px side padding, 1fr 44px 1fr) */
+.app{--band:color-mix(in srgb,var(--muted) 9%,transparent);--bands:linear-gradient(to right,transparent calc(25% - 45px),var(--band) calc(25% - 45px),var(--band) calc(25% + 39px),transparent calc(25% + 39px),transparent calc(75% - 39px),var(--band) calc(75% - 39px),var(--band) calc(75% + 45px),transparent calc(75% + 45px))}
+.cols{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;padding:0 16px 6px;border-bottom:1.5px solid var(--edge);font-size:16px;font-weight:600;background-image:var(--bands)}
+.cols>.mode{justify-self:center}
+.tm{display:flex;align-items:baseline;justify-content:center;gap:.45em}.tm.a{--tc:var(--tA)}.tm.b{--tc:var(--tB-deep)}.tm span{color:var(--tc)}
 .tn{font-family:var(--font-num);font-weight:700;font-size:30px;line-height:1;color:var(--tc)}
 /* sheet */
-.sheet{position:relative;overflow-x:auto;overflow-y:hidden;padding:0 0 8px;touch-action:pan-x;background-image:linear-gradient(to bottom,transparent calc(var(--bg) - 1.5px),var(--rule) calc(var(--bg) - 1.5px));background-size:100% var(--bg);background-attachment:local;scrollbar-width:none;overscroll-behavior:contain}
+.sheet{position:relative;overflow-x:auto;overflow-y:hidden;padding:0 0 8px;touch-action:pan-x;background-image:var(--bands),linear-gradient(to bottom,transparent calc(var(--bg) - 1.5px),var(--rule) calc(var(--bg) - 1.5px));background-size:100% 100%,100% var(--bg);background-attachment:scroll,local;scrollbar-width:none;overscroll-behavior:contain}
 .sheet::-webkit-scrollbar{display:none}
 .r{display:grid;grid-template-columns:1fr 44px 1fr;height:var(--line);align-items:end;text-align:center}
 .n{font-family:var(--font-num);font-weight:700;font-size:25px;line-height:1;padding-bottom:6px;color:var(--ink-soft)}
