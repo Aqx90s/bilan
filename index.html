@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="manifest.webmanifest">
@@ -10,6 +11,8 @@
 <title>Belote</title>
 <style>
 *{box-sizing:border-box}
+html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,select{-webkit-user-select:text;user-select:text}
 body{margin:0;font:18px system-ui,sans-serif;background:#f4f1ea;color:#1c1c1c;padding:env(safe-area-inset-top) 12px 24px}
 main{max-width:520px;margin:0 auto}
 header{display:flex;justify-content:flex-end;padding:8px 0}
@@ -45,8 +48,8 @@ dialog button,dialog select{display:block;width:100%;margin-top:10px}
 <div class="row" id="cbtns"></div>
 <div class="row"><button id="coinche" class="chip"></button></div>
 <div class="inputs">
-<div><label for="nous" id="inNousL"></label><input id="nous" inputmode="numeric" pattern="[0-9]*"></div>
-<div><label for="eux" id="inEuxL"></label><input id="eux" inputmode="numeric" pattern="[0-9]*"></div>
+<div><label for="nous" id="inNousL"></label><input id="nous" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off"></div>
+<div><label for="eux" id="inEuxL"></label><input id="eux" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off"></div>
 </div>
 <div id="msg" role="status"></div>
 <button id="save"></button>
@@ -58,7 +61,7 @@ dialog button,dialog select{display:block;width:100%;margin-top:10px}
 <dialog id="ask"><b id="askT"></b><button id="askSuit"></button><button id="askSan"></button><button id="askCancel"></button></dialog>
 <dialog id="p7"><b id="p7T"></b><button id="p7A"></button><button id="p7B"></button></dialog>
 <dialog id="intro"><b id="introT"></b><button id="introA"></button><button id="introB"></button><p id="introNote"></p></dialog>
-<dialog id="set"><b id="setT"></b><label id="modeL" for="mode" style="display:block;margin-top:10px"></label><select id="mode"></select><button id="dzReset"></button><label id="langL" for="lang" style="display:block;margin-top:10px"></label><select id="lang"></select><label style="display:flex;align-items:center;gap:10px;margin-top:14px"><input type="checkbox" id="kreekOn" style="width:24px;height:24px"><span id="kreekL"></span><input id="kreekVal" inputmode="numeric" style="width:80px;height:44px;font-size:20px"></label><label id="tisaTypeL" for="tisaType" style="display:block;margin-top:14px"></label><select id="tisaType"></select><label style="display:flex;align-items:center;gap:10px;margin-top:14px"><input type="checkbox" id="tisaCont" style="width:24px;height:24px;flex:none"><span id="tisaContL"></span></label><label style="display:flex;align-items:center;gap:10px;margin-top:14px"><input type="checkbox" id="dbbOn" style="width:24px;height:24px;flex:none"><span id="dbbL"></span></label><label style="display:flex;align-items:center;gap:10px;margin-top:14px"><input type="checkbox" id="c50On" style="width:24px;height:24px;flex:none"><span id="c50L"></span></label><button id="setClose"></button></dialog>
+<dialog id="set"><b id="setT"></b><label id="modeL" for="mode" style="display:block;margin-top:10px"></label><select id="mode"></select><button id="dzReset"></button><label id="langL" for="lang" style="display:block;margin-top:10px"></label><select id="lang"></select><label style="display:flex;align-items:center;gap:10px;margin-top:14px"><input type="checkbox" id="kreekOn" style="width:24px;height:24px"><span id="kreekL"></span><input id="kreekVal" type="tel" inputmode="numeric" style="width:80px;height:44px;font-size:20px"></label><label id="tisaTypeL" for="tisaType" style="display:block;margin-top:14px"></label><select id="tisaType"></select><label style="display:flex;align-items:center;gap:10px;margin-top:14px"><input type="checkbox" id="tisaCont" style="width:24px;height:24px;flex:none"><span id="tisaContL"></span></label><label style="display:flex;align-items:center;gap:10px;margin-top:14px"><input type="checkbox" id="dbbOn" style="width:24px;height:24px;flex:none"><span id="dbbL"></span></label><label style="display:flex;align-items:center;gap:10px;margin-top:14px"><input type="checkbox" id="c50On" style="width:24px;height:24px;flex:none"><span id="c50L"></span></label><button id="setClose"></button></dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>

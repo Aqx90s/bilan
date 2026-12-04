@@ -95,6 +95,8 @@ function render() {
 
 for (const id of ['nous', 'eux']) {
   $(id).addEventListener('input', () => { msg = ''; $('msg').textContent = ''; });
+  // keyboard Done = add the round (asks the contract when needed)
+  $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); save(contract); } });
 }
 $('coinche').onclick = () => { coinche = !coinche; render(); };
 function save(c) {
