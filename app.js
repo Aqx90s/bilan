@@ -250,7 +250,27 @@ const setKreek = () => { state = { ...state, kreek: kreek(), dbb: dbbFlag(), c50
 $('kreekOn').onchange = (e) => { kreekOn = e.target.checked; setKreek(); };
 $('kreekVal').onchange = (e) => { const v = Number(e.target.value); if (Number.isInteger(v) && v >= 0 && v < 100) kreekVal = v; setKreek(); };
 
-$('mode').onchange = (e) => { mode = e.target.value; setKreek(); };
+// Two-choice question in the centred dialog.
+function choose(title, note, yes, no, onYes, onNo) {
+  $('cfT').textContent = title; $('cfMsg').textContent = note;
+  $('cfYes').textContent = yes; $('cfNo').textContent = no;
+  $('cfYes').onclick = () => { $('cf').close(); onYes(); };
+  $('cfNo').onclick = () => { $('cf').close(); onNo(); };
+  $('cf').showModal();
+}
+// Switching hundred <-> dozen is a big change: ask about the old dozen, then the unfinished hundred.
+$('mode').onchange = (e) => {
+  mode = e.target.value; prev = null; $('set').close();
+  const s = t(), line = (a) => `${s.nous} ${a.nous} - ${a.eux} ${s.eux}`;
+  const hundred = () => {
+    if (!state.rounds.length) return setKreek();
+    if (winner(state)) { state = fresh(); return render(); } // a finished hundred is not carried over
+    const keep = mode === 'dozen' ? s.curInDozen : s.curKeep;
+    choose(s.curQ, line(totals(state)), keep, s.curNew, setKreek, () => { state = fresh(); render(); });
+  };
+  if (mode === 'dozen' && (dz.nous || dz.eux)) return choose(s.dzPrevQ, line(dz), s.dzKeep, s.dzNew, hundred, () => { dz = newDozen(); hundred(); });
+  hundred();
+};
 $('tisaType').onchange = (e) => { tisaType = e.target.value; render(); };
 $('tisaCont').onchange = (e) => { if (mode === 'dozen') tisaCont = e.target.checked; else centPts = e.target.checked; render(); };
 $('dbbOn').onchange = (e) => { dbbOn = e.target.checked; setKreek(); };
