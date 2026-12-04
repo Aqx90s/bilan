@@ -1,4 +1,4 @@
-import { CONTRACTS, SUITS, addRound, newDozen, recordWin, dozenWinner, fillOther, mashaWin, validSums, newMatch, totals, undo, winner } from './logic.js';
+import { CONTRACTS, SUITS, addRound, newDozen, recordWin, dozenWinner, fillOther, endMatch, tisaDelta, applyDelta, other, validSums, newMatch, totals, undo, winner } from './logic.js';
 import { STRINGS } from './strings.js';
 
 const KEY = 'belote-mr-v1';
@@ -11,9 +11,12 @@ const kreek = () => (kreekOn ? kreekVal : 0);
 let state = saved?.state || newMatch(kreek());
 let mode = saved?.mode ?? null; // null = first run, ask
 let dz = saved?.dz || newDozen();
+let tisaType = saved?.tisaType ?? 'p2m2', tisaCont = saved?.tisaCont ?? true, dbbOn = saved?.dbbOn ?? false;
+const dbbActive = () => dbbOn && (mode === 'dozen' || kreek() === 0);
+const fresh = () => newMatch(kreek(), dbbActive());
 let contract = null, coinche = false, msg = '';
 const t = () => STRINGS[lang];
-const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz }));
+const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
 
 // On save: if only one score is typed, fill the other from the contract's total.
@@ -50,12 +53,15 @@ function render() {
   $('save').textContent = s.save; $('save').disabled = !!w;
   $('msg').textContent = msg;
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
-  $('banner').textContent = w ? s.wins(s[w]) : tie ? s.tie : '';
-  $('banner').hidden = !(w || tie);
+  const pend = !w && state.tisa;
+  $('banner').textContent = w ? s.wins(s[w]) : tie ? s.tie : pend ? s.tisaPending(s[state.tisa.team]) : '';
+  $('banner').hidden = !(w || tie || pend);
   const dzw = mode === 'dozen' && dozenWinner(dz);
   $('dzLine').hidden = mode !== 'dozen';
   $('dzLine').textContent = dzw ? s.dzWins(s[dzw]) : `${s.dozen}: ${s.nous} ${dz.nous} - ${dz.eux} ${s.eux}`;
-  $('undo').textContent = s.undo; $('masha').textContent = s.masha;
+  $('undo').textContent = s.undo; $('tisa').textContent = s.tisa;
+  // in the hundred, a continued tisa changes nothing: no button
+  $('tisa').hidden = mode !== 'dozen' && tisaCont; $('tisa').disabled = !!w || !!state.tisa;
   $('newm').textContent = mode === 'dozen' && w && !dzw ? s.nextMatch : s.newMatch;
   $('modeL').textContent = s.modeL; $('dzReset').textContent = s.dzReset; $('dzReset').hidden = mode !== 'dozen';
   $('mode').replaceChildren(new Option(s.modeCent, 'cent', false, mode !== 'dozen'), new Option(s.modeDozen, 'dozen', false, mode === 'dozen'));
@@ -67,10 +73,14 @@ function render() {
     return li;
   }) : [Object.assign(document.createElement('li'), { textContent: s.noRounds })]));
   $('setT').textContent = s.settings; $('langL').textContent = s.language; $('setClose').textContent = s.close;
-  $('pickT').textContent = s.mashaPick; $('pickCancel').textContent = s.cancel;
+  $('pickT').textContent = s.tisaPick; $('pickCancel').textContent = s.cancel;
   $('askT').textContent = s.askContract; $('askSuit').textContent = s.suit; $('askSan').textContent = s.santou; $('askCancel').textContent = s.cancel;
   $('pickNous').textContent = s.nous; $('pickEux').textContent = s.eux;
   $('kreekL').textContent = s.kreek; $('kreekOn').checked = kreekOn; $('kreekVal').value = kreekVal; $('kreekVal').disabled = !kreekOn;
+  $('tisaTypeL').textContent = s.tisaTypeL; $('tisaTypeL').hidden = $('tisaType').hidden = mode !== 'dozen';
+  $('tisaType').replaceChildren(new Option(s.p2m2, 'p2m2', false, tisaType === 'p2m2'), new Option(s.p7, 'p7', false, tisaType === 'p7'));
+  $('tisaContL').textContent = mode === 'dozen' ? s.tisaContDozen : s.tisaContCent; $('tisaCont').checked = tisaCont;
+  $('dbbL').textContent = s.dbb + s.dbbNote; $('dbbOn').checked = dbbOn;
   $('lang').replaceChildren(...Object.entries(STRINGS).map(([k, v]) => new Option(v.name, k, false, k === lang)));
   persist();
 }
@@ -97,24 +107,47 @@ let armed = 0;
 $('newm').onclick = (e) => {
   // dozen: a finished hundred goes to the winner's tally, one tap
   const w = winner(state);
-  if (mode === 'dozen' && w && !dozenWinner(dz)) { dz = recordWin(dz, w); state = newMatch(kreek()); return render(); }
-  if (Date.now() - armed < 3000) { armed = 0; state = newMatch(kreek()); render(); return; }
+  if (mode === 'dozen' && w && !dozenWinner(dz)) {
+    const ts = state.tisa;
+    if (!ts) dz = recordWin(dz, w);
+    else if (w !== ts.team && ts.type === 'p7') return askP7(ts.team); // scorer chooses +6/+0 or +7/+1
+    else dz = applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team));
+    state = fresh(); return render();
+  }
+  if (Date.now() - armed < 3000) { armed = 0; state = fresh(); render(); return; }
   armed = Date.now(); const b = e.currentTarget, old = b.textContent; b.textContent = t().confirmNew;
   setTimeout(() => { if (armed) { armed = 0; b.textContent = old; } }, 3000);
 };
-$('masha').onclick = () => $('pick').showModal();
-$('pickNous').onclick = () => { state = mashaWin(state, 'nous'); $('pick').close(); render(); };
-$('pickEux').onclick = () => { state = mashaWin(state, 'eux'); $('pick').close(); render(); };
+$('tisa').onclick = () => $('pick').showModal();
+function tisaBy(team) {
+  $('pick').close();
+  if (mode !== 'dozen') state = endMatch(state, team); // hundred: ends for the maker
+  else if (!tisaCont) { dz = applyDelta(dz, team, tisaDelta(tisaType, null)); state = fresh(); }
+  else state = { ...state, tisa: { team, type: tisaType, at: state.rounds.length } };
+  render();
+}
+$('pickNous').onclick = () => tisaBy('nous');
+$('pickEux').onclick = () => tisaBy('eux');
+function askP7(maker) {
+  const s = t(), m = s[maker], o = s[other(maker)];
+  $('p7T').textContent = s.p7Q(m); $('p7A').textContent = s.p7A(m, o); $('p7B').textContent = s.p7B(m, o);
+  const pick = (c) => { dz = applyDelta(dz, maker, tisaDelta('p7', false, c)); state = fresh(); $('p7').close(); render(); };
+  $('p7A').onclick = () => pick('a'); $('p7B').onclick = () => pick('b');
+  $('p7').showModal();
+}
 $('pickCancel').onclick = () => $('pick').close();
 $('gear').onclick = () => $('set').showModal();
 $('setClose').onclick = () => $('set').close();
 $('lang').onchange = (e) => { lang = e.target.value; render(); };
 // kreek change applies to the current match too
-const setKreek = () => { state = { ...state, kreek: kreek() }; render(); };
+const setKreek = () => { state = { ...state, kreek: kreek(), dbb: dbbActive() }; render(); };
 $('kreekOn').onchange = (e) => { kreekOn = e.target.checked; setKreek(); };
 $('kreekVal').onchange = (e) => { const v = Number(e.target.value); if (Number.isInteger(v) && v >= 0 && v < 100) kreekVal = v; setKreek(); };
 
-$('mode').onchange = (e) => { mode = e.target.value; render(); };
+$('mode').onchange = (e) => { mode = e.target.value; setKreek(); };
+$('tisaType').onchange = (e) => { tisaType = e.target.value; render(); };
+$('tisaCont').onchange = (e) => { tisaCont = e.target.checked; render(); };
+$('dbbOn').onchange = (e) => { dbbOn = e.target.checked; setKreek(); };
 $('dzReset').onclick = () => { dz = newDozen(); $('set').close(); render(); };
 
 // first run: ask the mode, then kreek; remembered until changed in settings
@@ -127,7 +160,7 @@ function intro(step) {
     $('introB').onclick = () => { mode = 'cent'; intro(2); };
   } else {
     $('introT').textContent = s.kreekQ; $('introA').textContent = s.withKreek(kreekVal); $('introB').textContent = s.noKreek;
-    const done = (on) => { kreekOn = on; if (!state.rounds.length) state = newMatch(kreek()); d.close(); render(); };
+    const done = (on) => { kreekOn = on; if (!state.rounds.length) state = fresh(); d.close(); render(); };
     $('introA').onclick = () => done(true);
     $('introB').onclick = () => done(false);
   }

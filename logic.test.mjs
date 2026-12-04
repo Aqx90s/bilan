@@ -55,7 +55,7 @@ const bad = L.addRound(L.newMatch(), r(10, 8));
 assert.equal(bad.error, 'sum');
 assert.equal(bad.state.rounds.length, 0);
 // both >=100: higher wins, tie keeps playing, next round decides
-const S = (n, e) => ({ rounds: [r(n, e)], masha: null }); // seed score (no validation)
+const S = (n, e) => ({ rounds: [r(n, e)], ended: null }); // seed score (no validation)
 s = L.addRound(S(96, 90), r(10, 16)).state; // 106 vs 106
 assert.equal(L.winner(s), null);
 assert.equal(L.winner(L.addRound(s, r(16, 0, 'bik')).state), 'nous');
@@ -63,7 +63,7 @@ assert.equal(L.winner(L.addRound(s, r(0, 16, 'bik')).state), 'eux');
 assert.equal(L.winner(L.addRound(S(96, 96), r(10, 6, 'bik')).state), 'nous'); // 106 vs 102
 assert.equal(L.winner(L.addRound(S(96, 96), r(6, 10, 'bik')).state), 'eux');
 // masha
-s = L.mashaWin(L.newMatch(), 'eux');
+s = L.endMatch(L.newMatch(), 'eux');
 assert.equal(L.winner(s), 'eux');
 assert.equal(L.winner(L.undo(s)), null);
 s = play([r(16, 0, 'bik')]);
@@ -107,3 +107,25 @@ console.log('fill checks passed');
   assert.equal(L.dozenWinner(dz), 'eux');
   console.log('dozen checks passed');
 }
+
+// tisa deltas
+assert.deepEqual(L.tisaDelta('p2m2', null), { maker: 2, other: -2 });
+assert.deepEqual(L.tisaDelta('p2m2', true), { maker: 3, other: -2 });
+assert.deepEqual(L.tisaDelta('p2m2', false), { maker: 1, other: -2 });
+assert.deepEqual(L.tisaDelta('p7', null), { maker: 7, other: 0 });
+assert.deepEqual(L.tisaDelta('p7', true), { maker: 8, other: 0 });
+assert.deepEqual(L.tisaDelta('p7', false, 'a'), { maker: 6, other: 0 });
+assert.deepEqual(L.tisaDelta('p7', false, 'b'), { maker: 7, other: 1 });
+assert.deepEqual(L.applyDelta({ nous: 0, eux: 1 }, 'eux', L.tisaDelta('p2m2', null)), { nous: -2, eux: 3 });
+// DBB
+{
+  let m = L.newMatch(0, true);
+  m = L.addRound(m, { nous: 16, eux: 0 }).state;
+  assert.equal(L.winner(m), null);
+  m = L.addRound(m, { nous: 26, eux: 0 }).state;
+  assert.equal(L.winner(m), 'nous');
+  let n = L.newMatch(0, false);
+  n = L.addRound(L.addRound(n, { nous: 16, eux: 0 }).state, { nous: 26, eux: 0 }).state;
+  assert.equal(L.winner(n), null);
+}
+console.log('tisa and dbb checks passed');

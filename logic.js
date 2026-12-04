@@ -53,7 +53,16 @@ export function fillOther(typed, contract, coinche) {
 }
 
 // kreek: points both teams start the match with (0 = off)
-export const newMatch = (kreek = 0) => ({ rounds: [], masha: null, kreek });
+// dbb: a team with 0 in both of the first two rounds loses the hundred at once
+// tisa: pending تيسة while the hundred continues (dozen) {team, type, at}
+export const newMatch = (kreek = 0, dbb = false) => ({ rounds: [], ended: null, kreek, dbb, tisa: null });
+export const other = (team) => (team === 'nous' ? 'eux' : 'nous');
+
+export function dbbLoser(state) {
+  const [a, b] = state.rounds;
+  if (!state.dbb || !b) return null;
+  return a.nous === 0 && b.nous === 0 ? 'nous' : a.eux === 0 && b.eux === 0 ? 'eux' : null;
+}
 
 export function totals(state) {
   return state.rounds.reduce(
@@ -62,9 +71,12 @@ export function totals(state) {
   );
 }
 
-// 'nous' | 'eux' | null. Masha wins at once; else >=100 rules (tie keeps playing).
+// 'nous' | 'eux' | null. An ended hundred (تيسة) or DBB wins at once; else >=100 rules (tie keeps playing).
 export function winner(state) {
-  if (state.masha) return state.masha;
+  const end = state.ended || state.masha; // masha: saved by older versions
+  if (end) return end;
+  const loser = dbbLoser(state);
+  if (loser) return other(loser);
   const { nous, eux } = totals(state);
   if (nous < TARGET && eux < TARGET) return null;
   if (nous === eux) return null;
@@ -80,17 +92,33 @@ export function addRound(state, { nous, eux, contract = null, coinche = false })
   return { state: { ...state, rounds: [...state.rounds, round] } };
 }
 
-export function mashaWin(state, team) {
-  return winner(state) ? state : { ...state, masha: team };
+export function endMatch(state, team) {
+  return winner(state) ? state : { ...state, ended: team };
 }
 
 // Dozen mode: tally of won matches (البلانات), first to 12 wins.
 export const newDozen = () => ({ nous: 0, eux: 0 });
 export const recordWin = (dz, team) => ({ ...dz, [team]: dz[team] + 1 });
+
+// تيسة in the dozen: change for the maker and the other team.
+// type 'p2m2' = plus deux moins deux, 'p7' = plus sept.
+// makerWon: null = hundred stopped at once; true/false = result of the continued hundred.
+// choice (p7, maker lost): 'a' = +6 / +0, 'b' = +7 / +1.
+export function tisaDelta(type, makerWon, choice = 'a') {
+  if (type === 'p7') {
+    if (makerWon === null) return { maker: 7, other: 0 };
+    if (makerWon) return { maker: 8, other: 0 };
+    return choice === 'b' ? { maker: 7, other: 1 } : { maker: 6, other: 0 };
+  }
+  if (makerWon === null) return { maker: 2, other: -2 };
+  return makerWon ? { maker: 3, other: -2 } : { maker: 1, other: -2 };
+}
+export const applyDelta = (dz, maker, d) => ({ ...dz, [maker]: dz[maker] + d.maker, [other(maker)]: dz[other(maker)] + d.other });
 export const dozenWinner = (dz) => (dz.nous >= DOZEN ? 'nous' : dz.eux >= DOZEN ? 'eux' : null);
 
-// Undo: clears مسحة first, otherwise removes the last round.
+// Undo: clears an ended hundred first, then a تيسة marked after the last round, else the last round.
 export function undo(state) {
-  if (state.masha) return { ...state, masha: null };
+  if (state.ended || state.masha) return { ...state, ended: null, masha: null };
+  if (state.tisa && state.tisa.at === state.rounds.length) return { ...state, tisa: null };
   return { ...state, rounds: state.rounds.slice(0, -1) };
 }
