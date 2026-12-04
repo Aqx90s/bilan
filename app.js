@@ -134,7 +134,7 @@ function kbTeam(team) {
   $('kbT2').textContent = s.kbOpt; $('kbT2').hidden = $('kbOpts').hidden = false;
   $('kbOpts').replaceChildren(...CAPOTS.map(([c, co, p]) => {
     const b = document.createElement('button');
-    b.innerHTML = `<b>${p}</b><small>${c === 'suit' ? s.tribes : s[c]}${co ? ' + ' + s.coinche : ''}</small>`;
+    b.innerHTML = `<b>${p}</b><small>${c === 'suit' ? s.tribes : s[c]}${co ? ' × 2' : ''}</small>`;
     b.onclick = () => {
       $('kb').close();
       const o = addRound(state, { nous: team === 'nous' ? p : 0, eux: team === 'eux' ? p : 0, contract: c, coinche: co, capot: true });
