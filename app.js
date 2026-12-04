@@ -24,7 +24,7 @@ const fresh = () => newMatch(kreek(), dbbFlag(), c50On && black());
 let prev = null; // last finished hundred in the dozen, for undo
 if (!saved?.state) state = fresh();
 else if (saved.dbbOn3 === undefined) state = { ...state, dbb: false, c50: false }; // the switch to off also applies to the hundred in play
-let contract = null, typing = false, msg = '', ov = false; // ov: overview (pinch) mode
+let contract = null, typing = false, lastField = 'nous', msg = '', ov = false; // ov: overview (pinch) mode
 const t = () => STRINGS[lang];
 const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn3: dbbOn, c50On2: c50On, tisaAsked, centPts, centAsked }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
@@ -120,18 +120,16 @@ function render() {
   const tot = totals(state), w = winner(state);
   $('lblNous').textContent = $('inNousL').textContent = s.nous;
   $('lblEux').textContent = $('inEuxL').textContent = s.eux;
-  // contract chips: shown only while a score is being typed (or one is picked); a pick applies to this round only
-  $('cbtns').setAttribute('aria-label', s.contract);
-  $('cbtns').replaceChildren(...CONTRACTS.map((c) => {
+  // while typing: common scores as suggestions; a tap writes it in the field being typed
+  $('cbtns').setAttribute('aria-label', s.sugg);
+  $('cbtns').replaceChildren(Object.assign(document.createElement('span'), { className: 'sl', textContent: s.sugg }), ...[16, 26, 32, 52].map((v) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip q';
-    b.setAttribute('aria-pressed', c === contract);
-    b.innerHTML = c === 'suit' ? QUAD + esc(s.tribes) : SANT + esc(s.santou);
+    b.type = 'button'; b.className = 'chip'; b.textContent = v;
     b.onpointerdown = (e) => e.preventDefault(); // keep the field focused (keyboard stays open)
-    b.onclick = () => { contract = contract === c ? null : c; render(); };
+    b.onclick = () => { const f = $(lastField); f.value = v; f.dispatchEvent(new Event('input')); f.focus(); };
     return b;
   }));
-  $('cbtns').hidden = !typing && !contract;
+  $('cbtns').hidden = !typing;
   $('save').textContent = s.save; $('save').disabled = !!w;
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
   const pend = !w && state.tisa;
@@ -173,7 +171,7 @@ function render() {
 }
 
 for (const id of ['nous', 'eux']) {
-  $(id).addEventListener('focus', () => { typing = true; render(); });
+  $(id).addEventListener('focus', () => { lastField = id; if (!typing) { typing = true; render(); } });
   $(id).addEventListener('blur', () => setTimeout(() => { if (!['nous', 'eux'].includes(document.activeElement?.id)) { typing = false; render(); } }, 0));
   // a round is at most two digits (some keyboards ignore maxlength, so trim here too)
   $(id).addEventListener('input', () => { const el = $(id), v = el.value.replace(/\D/g, '').slice(0, 2); if (el.value !== v) el.value = v; msg = ''; $('msg').textContent = ''; });
