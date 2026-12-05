@@ -25,6 +25,7 @@ const fresh = () => newMatch(kreek(), dbbFlag(), c50On && black());
 let prev = null; // last finished hundred in the dozen, for undo
 if (!saved?.state) state = fresh();
 else if (saved.dbbOn3 === undefined) state = { ...state, dbb: false, c50: false }; // the switch to off also applies to the hundred in play
+const WHOLE = [16, 25, 26, 32, 35, 52]; // scores that are usually the whole round (the other side 0): the cursor stays
 let contract = null, typing = false, lastField = 'nous', msg = '', ov = false; // ov: overview (pinch) mode
 const t = () => STRINGS[lang];
 const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn3: dbbOn, c50On2: c50On, tisaAsked, centPts, centAsked, dzTo }));
@@ -183,7 +184,7 @@ for (const id of ['nous', 'eux']) {
   $(id).addEventListener('blur', () => setTimeout(() => { if (!['nous', 'eux'].includes(document.activeElement?.id)) { typing = false; render(); } }, 0));
   // a round is at most two digits (some keyboards ignore maxlength, so trim here too)
   $(id).addEventListener('input', () => { const el = $(id), v = el.value.replace(/\D/g, '').slice(0, 2); if (el.value !== v) el.value = v; msg = ''; $('msg').textContent = '';
-    const o = $(id === 'nous' ? 'eux' : 'nous'); if (v.length === 2 && o.value === '') o.focus(); }); // two digits in the first field: go on to the other one
+    const o = $(id === 'nous' ? 'eux' : 'nous'); if (v.length === 2 && o.value === '' && !WHOLE.includes(+v)) o.focus(); }); // two digits in the first field: go on to the other one (not for a score that takes the whole round)
   // keyboard Done = add the round (asks the contract when needed)
   // each field sits in its own <form> so Android shows Done (not Next); Done submits it
   $(id).addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); $(id).blur(); save(contract); }); // no <form>: Chrome shows its autofill bar (keys, cards, places) for form fields
