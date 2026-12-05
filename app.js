@@ -96,21 +96,25 @@ function renderSheet(s, w, pend, dzw) {
   const hn = (i) => dzm ? `<div class="hn">${esc(s.hundredN(i + 1))}</div>` : '';
   const wc = (team) => team === 'nous' ? ' wA' : team === 'eux' ? ' wB' : '';
   const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+  // red rows: one per تيسة, then what is left of the change (the hundred's +1, or the −1 of choice a)
+  const tisaRows = (list, dA, dB) => {
+    const drow = (a, b, tag) => `<div class="r dl"><div><span class="n" dir="ltr">${sg(a)}</span></div><div class="tag">${esc(tag)}</div><div><span class="n" dir="ltr">${sg(b)}</span></div></div>`;
+    let ra = dA, rb = dB, dr = '';
+    for (const x of list) { const d = tisaDelta(x.type, null), a = x.team === 'nous' ? d.maker : d.other, b = x.team === 'nous' ? d.other : d.maker; ra -= a; rb -= b; dr += drow(a, b, s.tisa); }
+    if (ra || rb) dr += drow(ra, rb, list.length ? s.hundredT : s.tisa); // older saves kept no tisa detail: the whole change
+    return dr;
+  };
   let html = hist.map((h, i) => {
     const [rows] = rowsOf(h, false), p = i ? hist[i - 1].tally : { nous: 0, eux: 0 }, ft = totals(h);
     const dA = h.tally.nous - p.nous, dB = h.tally.eux - p.eux;
     // a تيسة changed the dozen: one red row per tisa between two pen lines, then the hundred's own +1 (or the −1 of choice a)
     const plain = !tisas(h).length && dA + dB === 1 && (h.winner === 'nous' ? dA : dB) === 1; // tisas that cancel out still show
-    const drow = (a, b, tag) => `<div class="r dl"><div><span class="n" dir="ltr">${sg(a)}</span></div><div class="tag">${esc(tag)}</div><div><span class="n" dir="ltr">${sg(b)}</span></div></div>`;
-    let ra = dA, rb = dB, dr = '';
-    for (const x of tisas(h)) { const d = tisaDelta(x.type, null), a = x.team === 'nous' ? d.maker : d.other, b = x.team === 'nous' ? d.other : d.maker; ra -= a; rb -= b; dr += drow(a, b, s.tisa); }
-    if (ra || rb) dr += drow(ra, rb, tisas(h).length ? s.hundredT : s.tisa); // older saves kept no tisa detail: the whole change
-    const dl = plain ? '' : dr + `<div class="hsep" aria-hidden="true">${PEN}</div>`;
+    const dl = plain ? '' : tisaRows(tisas(h), dA, dB) + `<div class="hsep" aria-hidden="true">${PEN}</div>`;
     return `<section class="past${wc(h.winner)}">${hn(i)}${rows.join('')}<div class="r ft"><div><span class="n">${ft.nous}</span></div><div></div><div><span class="n">${ft.eux}</span></div></div><div class="hsep" aria-hidden="true">${PEN}</div>${dl}</section>`; // the pen line closes the hundred, right above the next one
   }).join('');
   const [rows, off] = rowsOf(state, true), n = state.rounds.length;
   if (pend) {
-    for (const x of [...tisas(state)].reverse()) rows.splice(Math.min(x.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(s.tisaPending(s[x.team]))}</div>`);
+    for (const x of [...tisas(state)].reverse()) rows.splice(Math.min(x.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(w ? s.tisaFor(s[x.team]) : s.tisaPending(s[x.team]))}</div>`);
   }
   // dozen won: big text under the winner's column, pen line under it (an empty next hundred is not shown)
   const dzb = dzw ? `<div class="win dzwin"><div class="wt"><div>${dzw === 'nous' ? `<b>${esc(s.dzWins(s[dzw]))}</b>` : ''}</div><div></div><div>${dzw === 'eux' ? `<b>${esc(s.dzWins(s[dzw]))}</b>` : ''}</div></div>${PEN}</div>` : '';
@@ -121,6 +125,7 @@ function renderSheet(s, w, pend, dzw) {
   html += `<div class="sumw"><div class="sum" aria-label="${esc(s.total)}"><div><b>${tt.nous}</b></div><span>${esc(s.total)}</span><div><b>${tt.eux}</b></div></div></div>`;
   // pen line across both columns, then who won under the winner's own column
   if (w) { const b = `<b>${esc(s.wins(w))}</b>`; html += `<div class="win">${PEN}<div class="wt"><div>${w === 'nous' ? b : ''}</div><div></div><div>${w === 'eux' ? b : ''}</div></div></div>`; }
+  if (w && mode === 'dozen' && tisas(state).length && !needP7(w)) { const c = credit(w); html += tisaRows(tisas(state), c.nous - dz.nous, c.eux - dz.eux) + `<div class="hsep" aria-hidden="true">${PEN}</div>`; }
   html += dzb + '</section>';
   tgt = null; $('sin').innerHTML = html;
   $('sin').querySelectorAll('.r.tap').forEach((el) => { el.onclick = () => askCapot(Number(el.dataset.i)); el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); askCapot(Number(el.dataset.i)); } }; });
@@ -157,7 +162,7 @@ function render() {
   $('cbtns').hidden = !typing || (!fillOn && !tq);
   $('save').textContent = s.save; $('save').disabled = false; // after a win, a typed round starts the next hundred
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
-  const pend = !w && tisas(state).length > 0;
+  const pend = tisas(state).length > 0; // shown after the win too
   const note = msg || (tie ? s.tie : '');
   $('msg').innerHTML = note ? WARN : ''; $('msg').append(note);
   const shown = shownDz();
