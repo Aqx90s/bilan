@@ -18,7 +18,7 @@ let centPts = saved?.centPts ?? true, centAsked = saved?.centAsked ?? false;
 let tisaAsked = saved?.tisaAsked ?? false; // dozen: ask the tisa rules on the first tisa
 // 2PP and the 50 rule: on by default; the 50 rule only applies with no kreek (السوداء)
 // 2PP and الفراج are off until the players turn them on (dbbOn3/c50On2: new keys reset everyone to off once)
-let qkOn = saved?.qkOn ?? true, fillOn = saved?.fillOn ?? true; // shortcuts: 16/26 buttons, أكمل 16/26 row
+let qkOn = saved?.qkOn ?? false, fillOn = saved?.fillOn ?? false; // shortcuts: 16/26 buttons, أكمل 16/26 row
 let dbbOn = saved?.dbbOn3 ?? false, c50On = saved?.c50On2 ?? false;
 const black = () => kreek() === 0;
 const dbbFlag = () => dbbOn; // 2PP: the players decide (also in the dozen, also with kreek)
