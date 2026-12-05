@@ -182,7 +182,8 @@ for (const id of ['nous', 'eux']) {
   $(id).addEventListener('focus', () => { lastField = id; if (!typing) { typing = true; render(); } });
   $(id).addEventListener('blur', () => setTimeout(() => { if (!['nous', 'eux'].includes(document.activeElement?.id)) { typing = false; render(); } }, 0));
   // a round is at most two digits (some keyboards ignore maxlength, so trim here too)
-  $(id).addEventListener('input', () => { const el = $(id), v = el.value.replace(/\D/g, '').slice(0, 2); if (el.value !== v) el.value = v; msg = ''; $('msg').textContent = ''; });
+  $(id).addEventListener('input', () => { const el = $(id), v = el.value.replace(/\D/g, '').slice(0, 2); if (el.value !== v) el.value = v; msg = ''; $('msg').textContent = '';
+    const o = $(id === 'nous' ? 'eux' : 'nous'); if (v.length === 2 && o.value === '') o.focus(); }); // two digits in the first field: go on to the other one
   // keyboard Done = add the round (asks the contract when needed)
   // each field sits in its own <form> so Android shows Done (not Next); Done submits it
   $(id).addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); $(id).blur(); save(contract); }); // no <form>: Chrome shows its autofill bar (keys, cards, places) for form fields
