@@ -72,7 +72,7 @@ function fitOv() {
   for (; z > 0.25; z -= 0.025) { app.style.setProperty('--z', z); if (sh.scrollWidth <= sh.clientWidth + 1) break; }
   app.style.setProperty('--z', Math.max(z, 0.25));
 }
-function renderSheet(s, w, pend) {
+function renderSheet(s, w, pend, dzw) {
   const tag = (r) => {
     if (r.capot) return `<div class="tag"><span class="kb">${esc(s.capotTag)}</span></div>`;
     const inner = (r.contract ? (isSuit(r.contract) ? QUAD.replace('aria-hidden="true"', `aria-label="${esc(s.tribes)}"`) : SANT.replace('aria-hidden="true"', `aria-label="${esc(s.santou)}"`)) : '') + (r.coinche ? COI : '');
@@ -108,13 +108,16 @@ function renderSheet(s, w, pend) {
   if (pend) {
     rows.splice(Math.min(state.tisa.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(s.tisaPending(s[state.tisa.team]))}</div>`);
   }
+  // dozen won: big text under the winner's column, pen line under it (an empty next hundred is not shown)
+  const dzb = dzw ? `<div class="win dzwin"><div class="wt"><div>${dzw === 'nous' ? `<b>${esc(s.dzWins(s[dzw]))}</b>` : ''}</div><div></div><div>${dzw === 'eux' ? `<b>${esc(s.dzWins(s[dzw]))}</b>` : ''}</div></div>${PEN}</div>` : '';
+  if (dzw && !n) { tgt = null; $('sin').innerHTML = html + `<section class="live${wc(dzw)}">${dzb}</section>`; if (!ov) requestAnimationFrame(toEnd); else fitOv(); return; }
   html += `<section class="live${wc(w)}">${hn(dz.n || hist.length)}${rows.join('')}`;
   // the hundred's total: a grey box a little under the rounds (no pen line), in sheet ink
   const tt = totals(state);
   html += `<div class="sumw"><div class="sum" aria-label="${esc(s.total)}"><div><b>${tt.nous}</b></div><span>${esc(s.total)}</span><div><b>${tt.eux}</b></div></div></div>`;
   // pen line across both columns, then who won under the winner's own column
   if (w) { const b = `<b>${esc(s.wins(w))}</b>`; html += `<div class="win">${PEN}<div class="wt"><div>${w === 'nous' ? b : ''}</div><div></div><div>${w === 'eux' ? b : ''}</div></div></div>`; }
-  html += '</section>';
+  html += dzb + '</section>';
   tgt = null; $('sin').innerHTML = html;
   $('sin').querySelectorAll('.r.tap').forEach((el) => { el.onclick = () => askCapot(Number(el.dataset.i)); el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); askCapot(Number(el.dataset.i)); } }; });
   if (!ov) requestAnimationFrame(toEnd); else fitOv();
@@ -153,18 +156,19 @@ function render() {
   const pend = !w && state.tisa;
   const note = msg || (tie ? s.tie : '');
   $('msg').innerHTML = note ? WARN : ''; $('msg').append(note);
-  const shown = mode === 'dozen' && w && !dozenWinner(dz, dzTo) && !needP7(w) ? credit(w) : dz; // a won hundred counts at once
+  const shown = shownDz();
   const dzw = mode === 'dozen' && dozenWinner(shown, dzTo);
   $('ovBack').textContent = s.ovBack; $('sheet').setAttribute('aria-label', s.ovAria);
-  $('modeBtn').textContent = dzw ? s.dzWins(s[dzw]) : mode === 'dozen' ? s.modeDzT(dzTo) : s.modeCentT; $('modeBtn').classList.toggle('dw', !!dzw);
+  $('modeBtn').textContent = mode === 'dozen' ? s.modeDzT(dzTo) : s.modeCentT; // the dozen win is written on the sheet
   $('dzA').hidden = $('dzB').hidden = mode !== 'dozen';
   $('dzA').textContent = shown.nous; $('dzB').textContent = shown.eux; $('modeBtn').setAttribute('aria-label', (mode === 'dozen' ? s.dzAria(shown.nous, shown.eux) + ' — ' : '') + s.modeQ);
-  renderSheet(s, w, pend);
+  renderSheet(s, w, pend, dzw);
+  $('newc').textContent = s.newHundred;
   $('undoT').textContent = s.undo; $('tisa').textContent = s.tisa;
   $('tisa').disabled = !w && !!state.tisa; // after a win, a تيسة belongs to the next hundred
   $('kabta').textContent = s.kabta; $('kabta').disabled = false; // after a win, a كبطة starts the next hundred
   renderDeal(s, w);
-  $('newm').textContent = mode === 'dozen' && w && !dzw ? s.nextMatch : w && mode !== 'dozen' ? s.newHundred : s.newMatch;
+  $('newm').textContent = dzw ? s.newDozen : mode === 'dozen' && w ? s.nextMatch : w && mode !== 'dozen' ? s.newHundred : s.newMatch;
   // finished hundred (المية mode, or the dozen is won): the sheet stays; the dock keeps only undo + start again
   document.querySelector('.app').classList.toggle('over', (!!w && mode !== 'dozen') || !!dzw); // dozen keeps its usual buttons after a won hundred
   document.querySelector('.app').classList.toggle('dzover', !!dzw); // fields stay after a won hundred: typing starts the next one
@@ -310,7 +314,11 @@ $('undo').onclick = () => {
   if (mode === 'dozen' && prev && !state.rounds.length && !state.tisa) { ({ state, dz } = prev); prev = null; state = undo(state); msg = ''; return render(); }
   state = undo(state); render();
 };
+// dozen won: start a new dozen, or switch to the hundred
+const restart = (m) => { mode = m; dz = newDozen(); prev = null; state = fresh(); render(); };
+$('newc').onclick = () => restart('cent');
 $('newm').onclick = (e) => {
+  if (mode === 'dozen' && dozenWinner(shownDz(), dzTo)) return restart('dozen');
   // dozen: a finished hundred goes to the winner's tally, one tap
   const w = winner(state);
   if (mode === 'dozen' && w && !dozenWinner(dz, dzTo)) return advance();
@@ -333,6 +341,8 @@ function nextIfWon() {
   advance(); return !dozenWinner(dz, dzTo);
 }
 // what the won hundred adds to the dozen; p7 lost by its maker needs the scorer's choice first
+// the dozen as shown: a won hundred counts at once
+const shownDz = () => { const w = winner(state); return mode === 'dozen' && w && !dozenWinner(dz, dzTo) && !needP7(w) ? credit(w) : dz; };
 const needP7 = (w) => { const ts = state.tisa; return !!ts && w !== ts.team && ts.type === 'p7' && !ts.choice; };
 const credit = (w) => { const ts = state.tisa; return ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team, ts.choice)) : recordWin(dz, w); };
 // dozen: credit the finished hundred and start the next one
