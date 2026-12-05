@@ -204,18 +204,47 @@ function save(c) {
   const coinche = r.nous + r.eux === 32 || r.nous + r.eux === 52; // the total tells a coinche
   const o = addRound(state, { ...r, contract: c, coinche });
   if (o.error) { msg = o.error === 'capot' ? t().capotMsg(o.sum) : o.error === 'sum' ? t().sumMsg(o.sum, o.valid) : ''; return render(); }
-  done(o.state);
+  done(o.state, { nous: $('nous'), eux: $('eux') });
 }
 // quick buttons beside each field: 16 = القبائل, 26 = صان/تو, saved at once for that team (undo is there)
 document.querySelectorAll('.qk button').forEach((b) => b.onclick = () => {
   if (!nextIfWon()) return;
   const team = b.parentElement.dataset.t, p = +b.textContent;
   const o = addRound(state, { nous: team === 'nous' ? p : 0, eux: team === 'eux' ? p : 0, contract: p === 16 ? 'suit' : 'santou' });
-  if (!o.error) done(o.state);
+  if (!o.error) done(o.state, { [team]: b });
 });
-function done(st) {
+function done(st, src = {}) {
+  // where each typed number starts its flight: the field (its value) or the button tapped
+  const from = {};
+  for (const k of ['nous', 'eux']) { const x = src[k]; if (!x) continue; const el = x.el || x, v = x.v ?? (el.tagName === 'INPUT' ? el.value : el.textContent.trim()); if (v !== '' && el.offsetParent) from[k] = { r: el.getBoundingClientRect(), v, c: getComputedStyle(el).color }; }
   state = st; msg = ''; contract = null; $('nous').value = $('eux').value = ''; // the next round may be another contract: unselect it
   render();
+  fly(from);
+}
+// the number flies from where it was typed to its row on the sheet, changing colour (and value, if doubled) on the way
+function fly(from) {
+  if (!Object.keys(from).length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => { // after toEnd scrolled the sheet
+    const rows = $('sin').querySelectorAll('.live .r'), row = rows[rows.length - 1];
+    if (!row) return;
+    const cells = row.querySelectorAll(':scope > div');
+    for (const [k, f] of Object.entries(from)) {
+      const tg = cells[k === 'nous' ? 0 : 2]?.querySelector('.n'); if (!tg) continue;
+      const tr = tg.getBoundingClientRect(), cs = getComputedStyle(tg);
+      const e = document.createElement('span'); e.className = 'fly'; e.textContent = f.v;
+      Object.assign(e.style, { left: f.r.left + f.r.width / 2 + 'px', top: f.r.top + f.r.height / 2 + 'px', color: f.c });
+      document.body.appendChild(e);
+      tg.style.visibility = 'hidden';
+      const dx = tr.left + tr.width / 2 - (f.r.left + f.r.width / 2), dy = tr.top + tr.height / 2 - (f.r.top + f.r.height / 2);
+      const a = e.animate([
+        { transform: 'translate(-50%,-50%) scale(1.2)', color: f.c },
+        { transform: `translate(calc(-50% + ${dx * 0.5}px),calc(-50% + ${dy * 0.5 - 60}px)) scale(1.5)`, color: 'var(--red)', offset: 0.5 },
+        { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${parseFloat(cs.fontSize) / 30})`, color: cs.color },
+      ], { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)' });
+      setTimeout(() => { e.textContent = tg.textContent; }, 325); // the number turns into what the sheet records
+      a.onfinish = a.oncancel = () => { e.remove(); tg.style.visibility = ''; };
+    }
+  }));
 }
 
 // كبطة button: tap 1 = which team took it (can be changed), tap 2 = the contract, which saves the round.
@@ -231,7 +260,7 @@ function kbTeam(team) {
       $('kb').close();
       if (!nextIfWon()) return;
       const o = addRound(state, { nous: team === 'nous' ? p : 0, eux: team === 'eux' ? p : 0, contract: c, coinche: co, capot: true });
-      if (!o.error) done(o.state);
+      if (!o.error) done(o.state, { [team]: { el: $('kabta'), v: String(p) } });
     };
     return b;
   }));
