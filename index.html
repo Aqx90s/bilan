@@ -185,7 +185,7 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 #set .dh{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -18px;padding:16px 18px 10px;background:var(--card);border-bottom:1px solid var(--edge)}
 #set .dh::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--edge)}
 #set .x{width:40px;height:40px;min-height:0;margin:0;padding:0;border-radius:50%;flex:none}#set .x svg{width:20px;height:20px}
-#set .sh{display:block;margin:18px 2px 0;font-size:13px;font-weight:600;color:var(--muted)}
+#set .sh{display:block;margin:18px 2px 0;font-size:13px;font-weight:600;color:var(--muted)}#set summary.sh{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:8px;font-size:15px;color:var(--ink);cursor:pointer;list-style:none}summary.sh::-webkit-details-marker{display:none}summary.sh::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s var(--ease-out)}.sg[open]>summary.sh::after{transform:rotate(-135deg)}.sg{border-bottom:1px solid var(--edge)}
 #set .hl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#set .hh{flex-basis:100%;margin-top:4px}
 #set .hq{width:26px;height:26px;min-height:0;margin:0;padding:0;border-radius:50%;border:1.5px solid var(--edge);background:var(--card);color:var(--muted);font-family:var(--font-ui);font-size:13px;font-weight:700;flex:none}
 @media (prefers-reduced-motion:reduce){#set input[type=checkbox],#set input[type=checkbox]::after{transition:none}}
@@ -236,7 +236,7 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 <dialog id="dealD"><b id="dealT" class="dt"></b><p id="dealP"></p><div id="dealSeats" class="seats4"></div><button id="dealCancel" class="ghost"></button></dialog>
 <dialog id="intro"><div class="intro-art"><img class="mk-l" src="brand/mark-light.svg" alt=""><img class="mk-d" src="brand/mark-dark.svg" alt=""></div><b id="introT" class="dt"></b><div class="two"><button id="introA"></button><button id="introB"></button></div><div id="introK" hidden><label for="introVal" id="introValL"></label><form class="one" id="introF"><input id="introVal" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off"></form><button id="introGo" class="primary"></button></div><p id="introNote"></p></dialog>
 <dialog id="set"><div class="dh"><b id="setT" class="dt"></b><button type="button" class="x" id="setX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<b class="sh" id="gameSetT"></b>
+<details class="sg" open><summary class="sh" id="gameSetT"></summary>
 <div class="rw"><label id="modeL" for="mode"></label><select id="mode"></select></div>
 <label class="rw" id="dzToRow"><span id="dzToL"></span><span class="ctl"><input id="dzTo" type="tel" inputmode="numeric" maxlength="2"></span></label>
 <button id="dzReset"></button>
@@ -245,13 +245,16 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 <label class="rw"><span class="hl"><span id="tisaContL"></span><button type="button" class="hq">?</button><small class="hh" id="tisaContH" hidden></small></span><input type="checkbox" id="tisaCont"></label>
 <label class="rw"><span class="hl"><span id="dbbL" dir="ltr"></span><button type="button" class="hq">?</button><small class="hh" id="dbbH" hidden></small></span><input type="checkbox" id="dbbOn"></label>
 <label class="rw"><span class="hl"><span id="c50L"></span><button type="button" class="hq">?</button><small class="hh" id="c50H" hidden></small></span><input type="checkbox" id="c50On"></label>
-<b class="sh" id="scSetT"></b>
+</details>
+<details class="sg"><summary class="sh" id="scSetT"></summary>
 <label class="rw"><span id="qkL"></span><input type="checkbox" id="qkOn"></label>
 <label class="rw"><span id="fillL"></span><input type="checkbox" id="fillOn"></label>
-<b class="sh" id="appSetT"></b>
+</details>
+<details class="sg"><summary class="sh" id="appSetT"></summary>
 <div class="rw"><label id="themeL" for="theme"></label><select id="theme"></select></div>
 <div class="rw"><label id="palL" for="pal"></label><select id="pal"></select></div>
 <div class="rw"><label id="langL" for="lang"></label><select id="lang"></select></div>
+</details>
 <button id="setClose" class="primary" style="margin-top:16px"></button></dialog>
 <script type="module" src="app.js"></script>
 </body>
