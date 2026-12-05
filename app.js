@@ -120,12 +120,14 @@ function renderSheet(s, w, pend, dzw) {
   const dzb = dzw ? `<div class="win dzwin"><div class="wt"><div>${dzw === 'nous' ? `<b>${esc(s.dzWins(s[dzw]))}</b>` : ''}</div><div></div><div>${dzw === 'eux' ? `<b>${esc(s.dzWins(s[dzw]))}</b>` : ''}</div></div>${PEN}</div>` : '';
   if (dzw && !n) { tgt = null; $('sin').innerHTML = html + `<section class="live${wc(dzw)}">${dzb}</section>`; if (!ov) requestAnimationFrame(toEnd); else fitOv(); return; }
   html += `<section class="live${wc(w)}">${hn(dz.n || hist.length)}${rows.join('')}`;
+  // won hundred: its tisa rows sit with its rounds, above the total, between pen lines
+  if (w && mode === 'dozen' && tisas(state).length && !needP7(w)) { const c = credit(w); html += `<div class="hsep" aria-hidden="true">${PEN}</div>` + tisaRows(tisas(state), c.nous - dz.nous, c.eux - dz.eux) + `<div class="hsep" aria-hidden="true">${PEN}</div>`; }
   // the hundred's total: a grey box a little under the rounds (no pen line), in sheet ink
   const tt = totals(state);
   html += `<div class="sumw"><div class="sum" aria-label="${esc(s.total)}"><div><b>${tt.nous}</b></div><span>${esc(s.total)}</span><div><b>${tt.eux}</b></div></div></div>`;
   // pen line across both columns, then who won under the winner's own column
   if (w) { const b = `<b>${esc(s.wins(w))}</b>`; html += `<div class="win">${PEN}<div class="wt"><div>${w === 'nous' ? b : ''}</div><div></div><div>${w === 'eux' ? b : ''}</div></div></div>`; }
-  if (w && mode === 'dozen' && tisas(state).length && !needP7(w)) { const c = credit(w); html += tisaRows(tisas(state), c.nous - dz.nous, c.eux - dz.eux) + `<div class="hsep" aria-hidden="true">${PEN}</div>`; }
+  if (w && mode === 'dozen' && !dzw) html += hn((dz.n || hist.length) + 1); // the next hundred starts under the line
   html += dzb + '</section>';
   tgt = null; $('sin').innerHTML = html;
   $('sin').querySelectorAll('.r.tap').forEach((el) => { el.onclick = () => askCapot(Number(el.dataset.i)); el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); askCapot(Number(el.dataset.i)); } }; });
@@ -265,7 +267,7 @@ function done(st, src = {}) {
 function fly(from) {
   if (!Object.keys(from).length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   requestAnimationFrame(() => requestAnimationFrame(() => { // after toEnd scrolled the sheet
-    const rows = $('sin').querySelectorAll('.live .r'), row = rows[rows.length - 1];
+    const rows = $('sin').querySelectorAll('.live .r:not(.dl)'), row = rows[rows.length - 1];
     if (!row) return;
     const cells = row.querySelectorAll(':scope > div');
     for (const [k, f] of Object.entries(from)) {
