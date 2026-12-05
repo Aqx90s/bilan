@@ -55,7 +55,7 @@ svg.i{width:20px;height:20px;flex:none}
 .tm{display:flex;align-items:baseline;justify-content:center;gap:.45em}.tm.a{--tc:var(--tA)}.tm.b{--tc:var(--tB-deep)}.tm span{color:var(--tc)}
 .tn{font-family:var(--font-num);font-weight:700;font-size:30px;line-height:1;color:var(--tc)}
 /* sheet */
-.sheet{position:relative;overflow-x:auto;overflow-y:hidden;padding:0 0 8px;touch-action:pan-x;background-image:var(--bands),linear-gradient(to bottom,transparent calc(var(--bg) - 1.5px),var(--rule) calc(var(--bg) - 1.5px));background-size:100% 100%,100% var(--bg);background-attachment:scroll,local;scrollbar-width:none;overscroll-behavior:contain}
+.sheet{position:relative;overflow-x:hidden;overflow-y:auto;padding:0 0 8px;touch-action:pan-y;background-image:var(--bands),linear-gradient(to bottom,transparent calc(var(--bg) - 1.5px),var(--rule) calc(var(--bg) - 1.5px));background-size:100% 100%,100% var(--bg);background-attachment:scroll,local;scrollbar-width:none;overscroll-behavior:contain}
 .sheet::-webkit-scrollbar{display:none}
 .r{display:grid;grid-template-columns:1fr 44px 1fr;height:var(--line);align-items:end;text-align:center}
 .n{font-family:var(--font-num);font-weight:700;font-size:25px;line-height:1;padding-bottom:6px;color:var(--ink-soft)}
@@ -87,10 +87,11 @@ svg.i{width:20px;height:20px;flex:none}
 /* past hundreds (dozen) */
 /* hundreds fill a column top to bottom; when it is full a pen line is drawn and the next hundreds go in the next column (RTL: first on the right).
    Entry mode: column = full sheet width, swipe sideways. Overview: zoom .5 and two columns side by side, like the paper. */
-.sin{height:100%;column-count:1;column-fill:auto;column-gap:24px;column-rule:2.5px solid var(--ink)}
+.sin{column-fill:auto;column-gap:24px;column-rule:2.5px solid var(--ink)} /* entry mode: one column, scroll up/down only */
 .sin>section,.r{break-inside:avoid}.sin>section{padding-inline:16px}
 /* overview: zoom --z is fitted by app.js so every hundred shows; narrow columns */
-.app.ov .sheet{padding-bottom:62px}
+.app.ov .sheet{padding-bottom:62px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x}
+.app.ov .sin{height:100%}.app.ov .live{min-height:0!important}
 .app.ov .sin{zoom:var(--z,.5);column-width:190px;column-count:auto;column-rule-width:calc(2px / var(--z,.5))}
 .past .r.past .n{font-size:23px;color:var(--ink-soft)}
 .hsep{position:relative;height:0}

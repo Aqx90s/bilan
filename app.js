@@ -56,8 +56,11 @@ const PEN = '<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="t
 let tgt = null; // index of the hundred opened from the overview; null = newest column
 const toEnd = () => {
   const sh = $('sheet'), el = tgt != null && $('sin').children[tgt];
-  if (el) sh.scrollLeft += el.getBoundingClientRect().left - sh.getBoundingClientRect().left;
-  else sh.scrollLeft = -sh.scrollWidth;
+  // entry mode scrolls up/down: the current hundred gets the whole sheet height (room to write), older ones are above
+  const live = $('sin').querySelector('.live');
+  if (live) live.style.minHeight = ov ? '' : sh.clientHeight - 8 + 'px';
+  const to = el || live;
+  if (to) sh.scrollTop += to.getBoundingClientRect().top - sh.getBoundingClientRect().top;
 };
 // overview: biggest zoom (≤ .6, ≥ .25) at which all columns fit the sheet width
 function fitOv() {
