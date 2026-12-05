@@ -171,3 +171,16 @@ console.log('tisa and dbb checks passed');
   assert.equal(L.winner(L.toggleCapot(L.toggleCapot(plain, 0), 0)), null);
   console.log('coinche capot checks passed');
 }
+
+// several tisas in one hundred add up, then the winner gets +1 (as app.js credit())
+{
+  const { tisaDelta, applyDelta, recordWin, newDozen } = await import('./logic.js');
+  const sum = (dz, ts, w) => recordWin(ts.reduce((a, x) => applyDelta(a, x.team, tisaDelta(x.type, null)), dz), w);
+  const z = newDozen();
+  const a = sum(z, [{ team: 'nous', type: 'p2m2' }], 'nous'); console.assert(a.nous === 3 && a.eux === -2, 'one tisa, maker wins');
+  const b = sum(z, [{ team: 'nous', type: 'p2m2' }], 'eux'); console.assert(b.nous === 2 && b.eux === -1, 'one tisa, maker loses');
+  const c = sum(z, [{ team: 'nous', type: 'p2m2' }, { team: 'nous', type: 'p2m2' }], 'nous'); console.assert(c.nous === 5 && c.eux === -4, 'two tisas');
+  const d = sum(z, [{ team: 'nous', type: 'p2m2' }, { team: 'eux', type: 'p2m2' }], 'eux'); console.assert(d.nous === 0 && d.eux === 1, 'one each');
+  if (a.nous !== 3 || c.nous !== 5 || d.eux !== 1 || b.eux !== -1) throw new Error('tisa sum');
+  console.log('several tisa checks passed');
+}

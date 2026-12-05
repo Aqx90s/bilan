@@ -138,9 +138,12 @@ export function tisaDelta(type, makerWon, choice = 'a') {
 export const applyDelta = (dz, maker, d) => ({ ...dz, [maker]: dz[maker] + d.maker, [other(maker)]: dz[other(maker)] + d.other });
 export const dozenWinner = (dz, to = DOZEN) => (dz.nous >= to ? 'nous' : dz.eux >= to ? 'eux' : null);
 
+// a hundred may hold several تيسة (array); older saves kept one object
+export const tisas = (st) => (Array.isArray(st.tisa) ? st.tisa : st.tisa ? [st.tisa] : []);
 // Undo: clears an ended hundred first, then a تيسة marked after the last round, else the last round.
 export function undo(state) {
   if (state.ended || state.masha) return { ...state, ended: null, masha: null };
-  if (state.tisa && state.tisa.at === state.rounds.length) return { ...state, tisa: null };
+  const ts = tisas(state), last = ts[ts.length - 1];
+  if (last && last.at === state.rounds.length) return { ...state, tisa: ts.slice(0, -1) };
   return { ...state, rounds: state.rounds.slice(0, -1) };
 }

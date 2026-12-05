@@ -1,4 +1,4 @@
-import { CONTRACTS, SUITS, addRound, newDozen, recordWin, dozenWinner, fillOther, capotMarkable, toggleCapot, endMatch, tisaDelta, applyDelta, other, validSums, newMatch, totals, undo, winner } from './logic.js';
+import { CONTRACTS, SUITS, addRound, newDozen, recordWin, dozenWinner, fillOther, capotMarkable, toggleCapot, endMatch, tisaDelta, applyDelta, other, validSums, newMatch, totals, undo, winner, tisas } from './logic.js';
 import { STRINGS } from './strings.js';
 
 const KEY = 'belote-mr-v1';
@@ -106,7 +106,7 @@ function renderSheet(s, w, pend, dzw) {
   }).join('');
   const [rows, off] = rowsOf(state, true), n = state.rounds.length;
   if (pend) {
-    rows.splice(Math.min(state.tisa.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(s.tisaPending(s[state.tisa.team]))}</div>`);
+    for (const x of [...tisas(state)].reverse()) rows.splice(Math.min(x.at + off, rows.length), 0, `<div class="note tisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>${esc(s.tisaPending(s[x.team]))}</div>`);
   }
   // dozen won: big text under the winner's column, pen line under it (an empty next hundred is not shown)
   const dzb = dzw ? `<div class="win dzwin"><div class="wt"><div>${dzw === 'nous' ? `<b>${esc(s.dzWins(s[dzw]))}</b>` : ''}</div><div></div><div>${dzw === 'eux' ? `<b>${esc(s.dzWins(s[dzw]))}</b>` : ''}</div></div>${PEN}</div>` : '';
@@ -153,7 +153,7 @@ function render() {
   $('cbtns').hidden = !typing || (!fillOn && !tq);
   $('save').textContent = s.save; $('save').disabled = false; // after a win, a typed round starts the next hundred
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
-  const pend = !w && state.tisa;
+  const pend = !w && tisas(state).length > 0;
   const note = msg || (tie ? s.tie : '');
   $('msg').innerHTML = note ? WARN : ''; $('msg').append(note);
   const shown = shownDz();
@@ -165,7 +165,7 @@ function render() {
   renderSheet(s, w, pend, dzw);
   $('newc').textContent = s.newHundred;
   $('undoT').textContent = s.undo; $('tisa').textContent = s.tisa;
-  $('tisa').disabled = !w && !!state.tisa; // after a win, a تيسة belongs to the next hundred
+  $('tisa').disabled = false; // several تيسة may come in one hundred
   $('kabta').textContent = s.kabta; $('kabta').disabled = false; // after a win, a كبطة starts the next hundred
   renderDeal(s, w);
   $('newm').textContent = dzw ? s.newDozen : mode === 'dozen' && w ? s.nextMatch : w && mode !== 'dozen' ? s.newHundred : s.newMatch;
@@ -250,7 +250,7 @@ function done(st, src = {}) {
   render();
   fly(from);
   const w = winner(state);
-  if (mode === 'dozen' && w && needP7(w)) askP7(state.tisa.team); // the dozen changes as soon as the hundred ends
+  if (mode === 'dozen' && w && needP7(w)) askP7(p7Maker(w)); // the dozen changes as soon as the hundred ends
 }
 // the number flies from where it was typed to its row on the sheet, changing colour (and value, if doubled) on the way
 function fly(from) {
@@ -311,7 +311,7 @@ $('askSan').onclick = () => { $('ask').close(); save('santou'); };
 $('askCancel').onclick = () => $('ask').close();
 // undo at the start of a new hundred goes back into the previous one
 $('undo').onclick = () => {
-  if (mode === 'dozen' && prev && !state.rounds.length && !state.tisa) { ({ state, dz } = prev); prev = null; state = undo(state); msg = ''; return render(); }
+  if (mode === 'dozen' && prev && !state.rounds.length && !tisas(state).length) { ({ state, dz } = prev); prev = null; state = undo(state); msg = ''; return render(); }
   state = undo(state); render();
 };
 // dozen won: start a new dozen, or switch to the hundred
@@ -336,20 +336,24 @@ function nextIfWon() {
   const w = winner(state);
   if (!w) return true;
   if (mode !== 'dozen') { state = after(w); return true; }
-  const ts = state.tisa;
   if (dozenWinner(dz, dzTo) || needP7(w)) { advance(); return false; } // p7 asks first
   advance(); return !dozenWinner(dz, dzTo);
 }
 // what the won hundred adds to the dozen; p7 lost by its maker needs the scorer's choice first
 // the dozen as shown: a won hundred counts at once
 const shownDz = () => { const w = winner(state); return mode === 'dozen' && w && !dozenWinner(dz, dzTo) && !needP7(w) ? credit(w) : dz; };
-const needP7 = (w) => { const ts = state.tisa; return !!ts && w !== ts.team && ts.type === 'p7' && !ts.choice; };
-const credit = (w) => { const ts = state.tisa; return ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team, ts.choice)) : recordWin(dz, w); };
+// every تيسة adds its own +2/−2 (or +7), then the hundred's winner gets +1 (rule 16أ/16د, several tisas add up)
+const p7Maker = (w) => tisas(state).find((x) => x.type === 'p7' && x.team !== w)?.team;
+const needP7 = (w) => !!p7Maker(w) && !state.p7c;
+const credit = (w) => {
+  const d = tisas(state).reduce((a, x) => applyDelta(a, x.team, tisaDelta(x.type, null)), dz);
+  return state.p7c === 'a' && p7Maker(w) ? applyDelta(d, p7Maker(w), { maker: -1, other: 0 }) : recordWin(d, w); // choice a: +6 / +0
+};
 // dozen: credit the finished hundred and start the next one
 function advance() {
   const w = winner(state);
   if (dozenWinner(dz, dzTo)) return render();
-  if (needP7(w)) return askP7(state.tisa.team); // scorer chooses +6/+0 or +7/+1
+  if (needP7(w)) return askP7(p7Maker(w)); // scorer chooses +6/+0 or +7/+1
   prev = { state, dz };
   dz = hundredDone(credit(w), state, w);
   state = after(w); msg = t().wins(w); render();
@@ -374,7 +378,7 @@ function tisaBy(team) {
   if (mode !== 'dozen') return centTisa(team);
   if (!nextIfWon()) return; // a tisa after a won hundred belongs to the next one
   if (!tisaCont) { prev = { state, dz }; dz = hundredDone(applyDelta(dz, team, tisaDelta(tisaType, null)), state, team); state = after(team); }
-  else state = { ...state, tisa: { team, type: tisaType, at: state.rounds.length } };
+  else state = { ...state, tisa: [...tisas(state), { team, type: tisaType, at: state.rounds.length }] };
   render();
 }
 // hundred: first time ask the agreement; then end the hundred, or add the tisa's points
@@ -402,7 +406,7 @@ function tisaQ(team, v) {
   const r = { nous: team === 'nous' ? v : 0, eux: team === 'eux' ? v : 0, contract: v === 25 || v === 32 ? 'suit' : 'santou', coinche: v === 32 || v === 52 };
   const o = addRound(state, r); if (o.error) return; // the typed number stays on the sheet in every case
   if (dzm ? tisaCont : centPts) // the hundred goes on (dozen: the tisa waits for its end)
-    return done(dzm ? { ...o.state, tisa: { team, type: tisaType, at: o.state.rounds.length } } : o.state, { [team]: $(team) });
+    return done(dzm ? { ...o.state, tisa: [...tisas(o.state), { team, type: tisaType, at: o.state.rounds.length }] } : o.state, { [team]: $(team) });
   $('nous').value = $('eux').value = '';
   if (dzm) { prev = { state, dz }; dz = hundredDone(applyDelta(dz, team, tisaDelta(tisaType, null)), o.state, team); state = after(team); }
   else state = endMatch(o.state, team);
@@ -434,7 +438,7 @@ $('pickEux').onclick = () => tisaBy('eux');
 function askP7(maker) {
   const s = t(), m = s[maker], o = s[other(maker)];
   $('p7T').textContent = s.p7Q(m); $('p7A').textContent = s.p7A(m, o); $('p7B').textContent = s.p7B(m, o);
-  const pick = (c) => { state = { ...state, tisa: { ...state.tisa, choice: c } }; $('p7').close(); render(); }; // the tally shows it at once
+  const pick = (c) => { state = { ...state, p7c: c }; $('p7').close(); render(); }; // the tally shows it at once
   $('p7A').onclick = () => pick('a'); $('p7B').onclick = () => pick('b');
   $('p7').showModal();
 }
