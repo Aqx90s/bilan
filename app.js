@@ -506,13 +506,13 @@ function setOv(on, idx = null) {
 let lastToggle = 0;
 {
   const sh = $('sheet'), dist = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-  let d0 = 0, lp = 0, p0 = null, last = null;
+  let d0 = 0, lp = 0, p0 = null, last = null, held = false; // held: overview shown only while the finger stays down
   const stopLp = () => { clearTimeout(lp); lp = 0; };
   sh.addEventListener('touchstart', (e) => {
     d0 = e.touches.length === 2 ? dist(e) : 0; stopLp();
     if (e.touches.length !== 1) { p0 = null; return; }
     const t = e.touches[0]; p0 = { x: t.clientX, y: t.clientY, ov, tap: !!e.target.closest('.r.tap') };
-    lp = setTimeout(() => { lp = 0; p0 = null; setOv(!ov); }, 450); // long-press toggles
+    if (!ov) lp = setTimeout(() => { lp = 0; p0 = null; held = true; setOv(true); }, 450); // press and hold = overview until released
   }, { passive: true });
   sh.addEventListener('touchmove', (e) => {
     if (p0 && e.touches.length === 1 && Math.hypot(e.touches[0].clientX - p0.x, e.touches[0].clientY - p0.y) > 10) { stopLp(); p0 = null; }
@@ -520,15 +520,17 @@ let lastToggle = 0;
     const r = dist(e) / d0;
     if (r < 0.8 && !ov) { setOv(true); d0 = 0; } else if (r > 1.25 && ov) { setOv(false); d0 = 0; }
   }, { passive: true });
+  const release = () => { if (held) { held = false; setOv(false); } };
   sh.addEventListener('touchend', (e) => {
     stopLp();
+    if (held && !e.touches.length) return release();
     if (!p0 || e.touches.length) return;
     const now = performance.now(), q = p0; p0 = null;
     // double-tap toggles (entry → overview; in overview the first tap already left it, so only count taps that began in entry)
     if (last && now - last.t < 300 && !last.ov && !q.ov && !q.tap && Math.hypot(q.x - last.x, q.y - last.y) < 30) { last = null; setOv(true); }
     else last = { t: now, x: q.x, y: q.y, ov: q.ov };
   }, { passive: true });
-  sh.addEventListener('touchcancel', () => { stopLp(); p0 = null; }, { passive: true });
+  sh.addEventListener('touchcancel', () => { stopLp(); p0 = null; release(); }, { passive: true });
   sh.addEventListener('contextmenu', (e) => e.preventDefault());
   // overview: tap a hundred = open it in entry mode; tap empty paper = back to the current hundred
   sh.addEventListener('click', (e) => {
