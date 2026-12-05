@@ -204,6 +204,11 @@ function askCapot(i) {
 function save(c) {
   if (winner(state) && $('nous').value === '' && $('eux').value === '') return; // nothing typed: stay on the win
   if (!nextIfWon()) return;
+  const vs = [$('nous').value, $('eux').value].map((v) => (v === '' ? 0 : +v)), hi = Math.max(...vs);
+  if (Math.min(...vs) === 0 && (hi === 25 || hi === 35)) { // 25 / 35 against 0 is always a كبطة: saved with its stamp, no button
+    const o = addRound(state, { nous: vs[0], eux: vs[1], contract: hi === 25 ? 'suit' : 'santou', capot: true });
+    if (!o.error) return done(o.state, { nous: $('nous'), eux: $('eux') });
+  }
   if (!c && [$('nous').value, $('eux').value].sort().join() === ',16') c = 'suit'; // a lone 16 is always القبائل: no question, the other side gets 0
   const f = fillEmpty(c);
   if (f === 'ask') return $('ask').showModal();
