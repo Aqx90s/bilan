@@ -70,7 +70,7 @@ function shrink(P,d){ const c=[0,1].map(j=>P.reduce((s,p)=>s+p[j],0)/P.length);
 // dealer compass. opts.from/opts.to/opts.p = a still part-way through a step (crossfade).
 function compass(size,dealer,opts={}){
   if(opts.from&&opts.p!=null) return markSVG(size,{...opts,dealer:opts.to,k:{[opts.from]:1-opts.p,[opts.to]:opts.p}});
-  return markSVG(size,{...opts,dealer});
+  return markSVG(size,{hole:dealer?undefined:'var(--red)',...opts,dealer}); // red centre unless the red ♦ points at the dealer
 }
 // one step in place: CSS transition on .ind opacity (340ms ease-out; reduced motion = instant)
 function stepCompass(svg,size,to){
