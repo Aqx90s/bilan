@@ -145,8 +145,8 @@ function render() {
   $('dzA').textContent = dz.nous; $('dzB').textContent = dz.eux; $('modeBtn').setAttribute('aria-label', (mode === 'dozen' ? s.dzAria(dz.nous, dz.eux) + ' — ' : '') + s.modeQ);
   renderSheet(s, w, pend);
   $('undoT').textContent = s.undo; $('tisa').textContent = s.tisa;
-  $('tisa').disabled = !!w || !!state.tisa;
-  $('kabta').textContent = s.kabta; $('kabta').disabled = !!w;
+  $('tisa').disabled = !w && !!state.tisa; // after a win, a تيسة belongs to the next hundred
+  $('kabta').textContent = s.kabta; $('kabta').disabled = false; // after a win, a كبطة starts the next hundred
   renderDeal(s, w);
   $('newm').textContent = mode === 'dozen' && w && !dzw ? s.nextMatch : w && mode !== 'dozen' ? s.newHundred : s.newMatch;
   // finished hundred (المية mode, or the dozen is won): the sheet stays; the dock keeps only undo + start again
@@ -339,6 +339,7 @@ function tisaBy(team) {
 }
 // hundred: first time ask the agreement; then end the hundred, or add the tisa's points
 function centTisa(team) {
+  if (!nextIfWon()) return; // a tisa after a won hundred belongs to the next one
   const s = t(), d = $('intro');
   if (!centAsked) {
     $('introK').hidden = true; $('introNote').textContent = s.tisaNote;
