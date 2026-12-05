@@ -390,13 +390,12 @@ function tisaQ(team, v) {
   if (dzm ? !tisaAsked : !centAsked) return (dzm ? askTisaRules : askCentRules)(() => tisaQ(team, v));
   if (!nextIfWon()) return;
   const r = { nous: team === 'nous' ? v : 0, eux: team === 'eux' ? v : 0, contract: v === 25 || v === 32 ? 'suit' : 'santou', coinche: v === 32 || v === 52 };
-  if (dzm ? tisaCont : centPts) { // the points count and the hundred goes on (dozen: the tisa waits for its end)
-    const o = addRound(state, r); if (o.error) return;
+  const o = addRound(state, r); if (o.error) return; // the typed number stays on the sheet in every case
+  if (dzm ? tisaCont : centPts) // the hundred goes on (dozen: the tisa waits for its end)
     return done(dzm ? { ...o.state, tisa: { team, type: tisaType, at: o.state.rounds.length } } : o.state, { [team]: $(team) });
-  }
   $('nous').value = $('eux').value = '';
-  if (dzm) { prev = { state, dz }; dz = hundredDone(applyDelta(dz, team, tisaDelta(tisaType, null)), state, team); state = after(team); }
-  else state = endMatch(state, team);
+  if (dzm) { prev = { state, dz }; dz = hundredDone(applyDelta(dz, team, tisaDelta(tisaType, null)), o.state, team); state = after(team); }
+  else state = endMatch(o.state, team);
   render();
 }
 function centTisa(team) {
