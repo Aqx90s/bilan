@@ -59,8 +59,8 @@ const toEnd = () => {
   // entry mode scrolls up/down: the current hundred gets the whole sheet height (room to write), older ones are above
   const live = $('sin').querySelector('.live');
   if (live) live.style.minHeight = ov ? '' : sh.clientHeight - 8 + 'px';
-  const to = el || live;
-  if (to) sh.scrollTop += to.getBoundingClientRect().top - sh.getBoundingClientRect().top;
+  if (el) sh.scrollTop += el.getBoundingClientRect().top - sh.getBoundingClientRect().top;
+  else sh.scrollTop = sh.scrollHeight; // bottom: a short current hundred fills the sheet, a long one shows its newest rows
 };
 // overview: biggest zoom (≤ .6, ≥ .25) at which all columns fit the sheet width
 function fitOv() {
