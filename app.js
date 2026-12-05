@@ -99,9 +99,13 @@ function renderSheet(s, w, pend, dzw) {
   let html = hist.map((h, i) => {
     const [rows] = rowsOf(h, false), p = i ? hist[i - 1].tally : { nous: 0, eux: 0 }, ft = totals(h);
     const dA = h.tally.nous - p.nous, dB = h.tally.eux - p.eux;
-    // a تيسة (or anything but a plain +1 to the winner) changed the dozen: show it in red between two pen lines
-    const plain = dA + dB === 1 && (h.winner === 'nous' ? dA : dB) === 1;
-    const dl = plain ? '' : `<div class="r dl"><div><span class="n" dir="ltr">${sg(dA)}</span></div><div class="tag">${esc(s.tisa)}</div><div><span class="n" dir="ltr">${sg(dB)}</span></div></div><div class="hsep" aria-hidden="true">${PEN}</div>`;
+    // a تيسة changed the dozen: one red row per tisa between two pen lines, then the hundred's own +1 (or the −1 of choice a)
+    const plain = !tisas(h).length && dA + dB === 1 && (h.winner === 'nous' ? dA : dB) === 1; // tisas that cancel out still show
+    const drow = (a, b, tag) => `<div class="r dl"><div><span class="n" dir="ltr">${sg(a)}</span></div><div class="tag">${esc(tag)}</div><div><span class="n" dir="ltr">${sg(b)}</span></div></div>`;
+    let ra = dA, rb = dB, dr = '';
+    for (const x of tisas(h)) { const d = tisaDelta(x.type, null), a = x.team === 'nous' ? d.maker : d.other, b = x.team === 'nous' ? d.other : d.maker; ra -= a; rb -= b; dr += drow(a, b, s.tisa); }
+    if (ra || rb) dr += drow(ra, rb, tisas(h).length ? s.hundredT : s.tisa); // older saves kept no tisa detail: the whole change
+    const dl = plain ? '' : dr + `<div class="hsep" aria-hidden="true">${PEN}</div>`;
     return `<section class="past${wc(h.winner)}">${hn(i)}${rows.join('')}<div class="r ft"><div><span class="n">${ft.nous}</span></div><div></div><div><span class="n">${ft.eux}</span></div></div><div class="hsep" aria-hidden="true">${PEN}</div>${dl}</section>`; // the pen line closes the hundred, right above the next one
   }).join('');
   const [rows, off] = rowsOf(state, true), n = state.rounds.length;
@@ -349,6 +353,13 @@ const credit = (w) => {
   const d = tisas(state).reduce((a, x) => applyDelta(a, x.team, tisaDelta(x.type, null)), dz);
   return state.p7c === 'a' && p7Maker(w) ? applyDelta(d, p7Maker(w), { maker: -1, other: 0 }) : recordWin(d, w); // choice a: +6 / +0
 };
+// a تيسة that stops the hundred: it and any earlier ones count (no +1), and all are kept for the sheet
+function stopTisa(st, team) {
+  st = { ...st, tisa: [...tisas(st), { team, type: tisaType, at: st.rounds.length }] };
+  prev = { state, dz };
+  dz = hundredDone(tisas(st).reduce((a, x) => applyDelta(a, x.team, tisaDelta(x.type, null)), dz), st, team);
+  state = after(team);
+}
 // dozen: credit the finished hundred and start the next one
 function advance() {
   const w = winner(state);
@@ -377,7 +388,7 @@ function tisaBy(team) {
   $('pick').close();
   if (mode !== 'dozen') return centTisa(team);
   if (!nextIfWon()) return; // a tisa after a won hundred belongs to the next one
-  if (!tisaCont) { prev = { state, dz }; dz = hundredDone(applyDelta(dz, team, tisaDelta(tisaType, null)), state, team); state = after(team); }
+  if (!tisaCont) stopTisa(state, team);
   else state = { ...state, tisa: [...tisas(state), { team, type: tisaType, at: state.rounds.length }] };
   render();
 }
@@ -408,7 +419,7 @@ function tisaQ(team, v) {
   if (dzm ? tisaCont : centPts) // the hundred goes on (dozen: the tisa waits for its end)
     return done(dzm ? { ...o.state, tisa: [...tisas(o.state), { team, type: tisaType, at: o.state.rounds.length }] } : o.state, { [team]: $(team) });
   $('nous').value = $('eux').value = '';
-  if (dzm) { prev = { state, dz }; dz = hundredDone(applyDelta(dz, team, tisaDelta(tisaType, null)), o.state, team); state = after(team); }
+  if (dzm) stopTisa(o.state, team);
   else state = endMatch(o.state, team);
   render();
 }
