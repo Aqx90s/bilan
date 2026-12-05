@@ -184,3 +184,14 @@ console.log('tisa and dbb checks passed');
   if (a.nous !== 3 || c.nous !== 5 || d.eux !== 1 || b.eux !== -1) throw new Error('tisa sum');
   console.log('several tisa checks passed');
 }
+
+// a tisa typed with its round is undone with it in one step
+{
+  const { undo } = await import('./logic.js');
+  const st = { rounds: [{ nous: 26, eux: 0 }, { nous: 25, eux: 0 }], tisa: [{ team: 'nous', type: 'p2m2', at: 2, r: 1 }], ended: null };
+  const u = undo(st);
+  if (u.rounds.length !== 1 || u.tisa.length) throw new Error('tisa undo');
+  const v = undo({ ...st, tisa: [{ team: 'nous', type: 'p2m2', at: 2 }] });
+  if (v.rounds.length !== 2 || v.tisa.length) throw new Error('tisa-only undo');
+  console.log('tisa undo checks passed');
+}

@@ -144,6 +144,7 @@ export const tisas = (st) => (Array.isArray(st.tisa) ? st.tisa : st.tisa ? [st.t
 export function undo(state) {
   if (state.ended || state.masha) return { ...state, ended: null, masha: null };
   const ts = tisas(state), last = ts[ts.length - 1];
-  if (last && last.at === state.rounds.length) return { ...state, tisa: ts.slice(0, -1) };
+  // a tisa typed with its round (r) goes back together with that round: one action, one undo
+  if (last && last.at === state.rounds.length) return { ...state, tisa: ts.slice(0, -1), rounds: last.r ? state.rounds.slice(0, -1) : state.rounds };
   return { ...state, rounds: state.rounds.slice(0, -1) };
 }

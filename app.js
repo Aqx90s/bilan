@@ -417,7 +417,7 @@ function tisaQ(team, v) {
   const r = { nous: team === 'nous' ? v : 0, eux: team === 'eux' ? v : 0, contract: v === 25 || v === 32 ? 'suit' : 'santou', coinche: v === 32 || v === 52 };
   const o = addRound(state, r); if (o.error) return; // the typed number stays on the sheet in every case
   if (dzm ? tisaCont : centPts) // the hundred goes on (dozen: the tisa waits for its end)
-    return done(dzm ? { ...o.state, tisa: [...tisas(o.state), { team, type: tisaType, at: o.state.rounds.length }] } : o.state, { [team]: $(team) });
+    return done(dzm ? { ...o.state, tisa: [...tisas(o.state), { team, type: tisaType, at: o.state.rounds.length, r: 1 }] } : o.state, { [team]: $(team) });
   $('nous').value = $('eux').value = '';
   if (dzm) stopTisa(o.state, team);
   else state = endMatch(o.state, team);
