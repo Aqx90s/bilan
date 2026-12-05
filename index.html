@@ -111,7 +111,7 @@ svg.i{width:20px;height:20px;flex:none}
 .chip[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--on-sel)}
 .chip.q{flex:1;--q-bg:var(--paper);--q-edge:var(--edge)}.chip.q svg.qd{width:18px;height:24px}
 .chip.q[aria-pressed=true]{--q-bg:#fff;--q-edge:#fff;--q-blk:#10201A;--q-red:#C62A2A}
-.ins{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side{display:flex;gap:5px}.side .fld{flex:1;min-width:0;height:auto}.side.b .qk{order:2}.qk{display:grid;gap:5px;width:52px;flex:none}.qk button{height:30px;border-radius:10px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink-soft);font:700 19px/1 var(--font-num);padding:0}.qk button:active{transform:scale(.94)}
+.ins{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side{display:flex;gap:5px}.side .fld{flex:1;min-width:0;height:auto}.app.noqk .qk{display:none}.side.b .qk{order:2}.qk{display:grid;gap:5px;width:52px;flex:none}.qk button{height:30px;border-radius:10px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink-soft);font:700 19px/1 var(--font-num);padding:0}.qk button:active{transform:scale(.94)}
 .fld{position:relative;background:var(--card);border:1.5px solid var(--edge);border-radius:14px;height:54px;display:flex;align-items:center;justify-content:center}
 .fld.a{--tc:var(--tA)}.fld.b{--tc:var(--tB-deep)}
 .fld.a,.fld.b{border-color:color-mix(in srgb,var(--tc) 40%,var(--edge));background:color-mix(in srgb,var(--tc) 7%,var(--card))}
@@ -245,6 +245,9 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 <label class="rw"><span class="hl"><span id="tisaContL"></span><button type="button" class="hq">?</button><small class="hh" id="tisaContH" hidden></small></span><input type="checkbox" id="tisaCont"></label>
 <label class="rw"><span class="hl"><span id="dbbL" dir="ltr"></span><button type="button" class="hq">?</button><small class="hh" id="dbbH" hidden></small></span><input type="checkbox" id="dbbOn"></label>
 <label class="rw"><span class="hl"><span id="c50L"></span><button type="button" class="hq">?</button><small class="hh" id="c50H" hidden></small></span><input type="checkbox" id="c50On"></label>
+<b class="sh" id="scSetT"></b>
+<label class="rw"><span id="qkL"></span><input type="checkbox" id="qkOn"></label>
+<label class="rw"><span id="fillL"></span><input type="checkbox" id="fillOn"></label>
 <b class="sh" id="appSetT"></b>
 <div class="rw"><label id="themeL" for="theme"></label><select id="theme"></select></div>
 <div class="rw"><label id="palL" for="pal"></label><select id="pal"></select></div>

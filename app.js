@@ -18,6 +18,7 @@ let centPts = saved?.centPts ?? true, centAsked = saved?.centAsked ?? false;
 let tisaAsked = saved?.tisaAsked ?? false; // dozen: ask the tisa rules on the first tisa
 // 2PP and the 50 rule: on by default; the 50 rule only applies with no kreek (السوداء)
 // 2PP and الفراج are off until the players turn them on (dbbOn3/c50On2: new keys reset everyone to off once)
+let qkOn = saved?.qkOn ?? true, fillOn = saved?.fillOn ?? true; // shortcuts: 16/26 buttons, أكمل 16/26 row
 let dbbOn = saved?.dbbOn3 ?? false, c50On = saved?.c50On2 ?? false;
 const black = () => kreek() === 0;
 const dbbFlag = () => dbbOn; // 2PP: the players decide (also in the dozen, also with kreek)
@@ -28,7 +29,7 @@ else if (saved.dbbOn3 === undefined) state = { ...state, dbb: false, c50: false 
 const WHOLE = [16, 25, 26, 32, 35, 52]; // scores that are usually the whole round (the other side 0): the cursor stays
 let contract = null, typing = false, lastField = 'nous', msg = '', ov = false; // ov: overview (pinch) mode
 const t = () => STRINGS[lang];
-const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn3: dbbOn, c50On2: c50On, tisaAsked, centPts, centAsked, dzTo }));
+const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn3: dbbOn, c50On2: c50On, tisaAsked, centPts, centAsked, dzTo, qkOn, fillOn }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
 
 // On save: if only one score is typed, fill the other from the contract's total.
@@ -136,7 +137,7 @@ function render() {
     b.onclick = () => { if ($('nous').value === '' && $('eux').value === '') { contract = contract === c ? null : c; return render(); } document.activeElement.blur(); save(c); }; // with a score typed, the pick saves at once
     return b;
   }));
-  $('cbtns').hidden = !typing;
+  $('cbtns').hidden = !typing || !fillOn;
   $('save').textContent = s.save; $('save').disabled = false; // after a win, a typed round starts the next hundred
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
   const pend = !w && state.tisa;
@@ -167,6 +168,8 @@ function render() {
   $('dzToL').textContent = s.dzToL; $('dzTo').value = dzTo; $('dzToRow').hidden = mode !== 'dozen';
   $('tisaType').replaceChildren(new Option(s.p2m2, 'p2m2', false, tisaType === 'p2m2'), new Option(s.p7, 'p7', false, tisaType === 'p7'));
   $('tisaCont').checked = mode === 'dozen' ? tisaCont : centPts;
+  $('scSetT').textContent = s.scSet; $('qkL').textContent = s.qkL; $('qkOn').checked = qkOn; $('fillL').textContent = s.fillL; $('fillOn').checked = fillOn;
+  document.querySelector('.app').classList.toggle('noqk', !qkOn);
   $('dbbL').textContent = s.dbb; $('dbbH').textContent = s.dbbH; $('dbbOn').checked = dbbOn;
   $('c50L').textContent = s.c50; $('c50H').textContent = s.c50H; $('c50On').checked = c50On;
   $('tisaContL').textContent = s.tisaContS; $('tisaContH').textContent = mode === 'dozen' ? s.tisaContDozen : s.tisaContCent; $('tisaTypeH').textContent = s.tisaTypeH;
@@ -462,6 +465,8 @@ $('tisaCont').onchange = (e) => { if (mode === 'dozen') tisaCont = e.target.chec
 // settings: ? shows the short explanation under the name; look = theme + palette (read by applyLook in index.html)
 document.querySelectorAll('#set .hq').forEach((b) => { b.onclick = (e) => { e.preventDefault(); const h = b.nextElementSibling; h.hidden = !h.hidden; }; });
 for (const k of ['theme', 'pal']) $(k).onchange = (e) => { const L = JSON.parse(localStorage.getItem('belote-look') || '{}'); L[k] = e.target.value; localStorage.setItem('belote-look', JSON.stringify(L)); applyLook(); };
+$('qkOn').onchange = (e) => { qkOn = e.target.checked; render(); };
+$('fillOn').onchange = (e) => { fillOn = e.target.checked; if (!fillOn) contract = null; render(); };
 $('dbbOn').onchange = (e) => { dbbOn = e.target.checked; setKreek(); };
 $('c50On').onchange = (e) => { c50On = e.target.checked; setKreek(); };
 $('dzReset').onclick = () => { dz = newDozen(); $('set').close(); render(); };
