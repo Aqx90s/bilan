@@ -15,6 +15,7 @@ let dz = saved?.dz || newDozen();
 let tisaType = saved?.tisaType ?? 'p2m2', tisaCont = saved?.tisaCont ?? true;
 // hundred: after a tisa, add its points only (true) or end the hundred (false); asked on the first tisa
 let centPts = saved?.centPts ?? true, centAsked = saved?.centAsked ?? false;
+let tisaPass = saved?.tisaPass ?? true; // تيسة passes unnoticed: no tisa rules, no tisa button
 let tisaAsked = saved?.tisaAsked ?? false; // dozen: ask the tisa rules on the first tisa
 // 2PP and the 50 rule: on by default; the 50 rule only applies with no kreek (السوداء)
 // 2PP and الفراج are off until the players turn them on (dbbOn3/c50On2: new keys reset everyone to off once)
@@ -29,7 +30,7 @@ else if (saved.dbbOn3 === undefined) state = { ...state, dbb: false, c50: false 
 const WHOLE = [16, 25, 26, 32, 35, 52]; // scores that are usually the whole round (the other side 0): the cursor stays
 let contract = null, typing = false, lastField = 'nous', msg = '', ov = false; // ov: overview (pinch) mode
 const t = () => STRINGS[lang];
-const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn3: dbbOn, c50On2: c50On, tisaAsked, centPts, centAsked, dzTo, qkOn, fillOn }));
+const persist = () => localStorage.setItem(KEY, JSON.stringify({ lang, state, kreekOn, kreekVal, mode, dz, tisaType, tisaCont, dbbOn3: dbbOn, c50On2: c50On, tisaAsked, centPts, centAsked, dzTo, qkOn, fillOn, tisaPass }));
 const num = (el) => (el.value === '' ? NaN : Number(el.value));
 
 // On save: if only one score is typed, fill the other from the contract's total.
@@ -137,17 +138,27 @@ function render() {
     b.onclick = () => { if ($('nous').value === '' && $('eux').value === '') { contract = contract === c ? null : c; return render(); } document.activeElement.blur(); save(c); }; // with a score typed, the pick saves at once
     return b;
   }));
-  $('cbtns').hidden = !typing || !fillOn;
+  // تيسة؟: a 25 / 35 / 32 / 52 against nothing may be a tisa; the field it is typed in tells whose
+  const tq = tisaCand();
+  if (tq) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip tq'; b.textContent = s.tisaQ;
+    b.onpointerdown = (e) => e.preventDefault();
+    b.onclick = () => { document.activeElement.blur(); tisaQ(tq.team, tq.v); };
+    if (fillOn) $('cbtns').insertBefore(b, $('cbtns').lastChild); else $('cbtns').replaceChildren(b);
+  }
+  $('cbtns').hidden = !typing || (!fillOn && !tq);
   $('save').textContent = s.save; $('save').disabled = false; // after a win, a typed round starts the next hundred
   const tie = !w && tot.nous >= 100 && tot.nous === tot.eux;
   const pend = !w && state.tisa;
   const note = msg || (tie ? s.tie : '');
   $('msg').innerHTML = note ? WARN : ''; $('msg').append(note);
-  const dzw = mode === 'dozen' && dozenWinner(dz, dzTo);
+  const shown = mode === 'dozen' && w && !dozenWinner(dz, dzTo) && !needP7(w) ? credit(w) : dz; // a won hundred counts at once
+  const dzw = mode === 'dozen' && dozenWinner(shown, dzTo);
   $('ovBack').textContent = s.ovBack; $('sheet').setAttribute('aria-label', s.ovAria);
   $('modeBtn').textContent = dzw ? s.dzWins(s[dzw]) : mode === 'dozen' ? s.modeDzT(dzTo) : s.modeCentT; $('modeBtn').classList.toggle('dw', !!dzw);
   $('dzA').hidden = $('dzB').hidden = mode !== 'dozen';
-  $('dzA').textContent = dz.nous; $('dzB').textContent = dz.eux; $('modeBtn').setAttribute('aria-label', (mode === 'dozen' ? s.dzAria(dz.nous, dz.eux) + ' — ' : '') + s.modeQ);
+  $('dzA').textContent = shown.nous; $('dzB').textContent = shown.eux; $('modeBtn').setAttribute('aria-label', (mode === 'dozen' ? s.dzAria(shown.nous, shown.eux) + ' — ' : '') + s.modeQ);
   renderSheet(s, w, pend);
   $('undoT').textContent = s.undo; $('tisa').textContent = s.tisa;
   $('tisa').disabled = !w && !!state.tisa; // after a win, a تيسة belongs to the next hundred
@@ -164,7 +175,8 @@ function render() {
   $('askT').textContent = s.askContract; $('askSuit').innerHTML = QUAD + esc(s.tribes) + '<small>16</small>'; $('askSan').innerHTML = SANT + esc(s.santou) + '<small>26</small>'; $('askCancel').textContent = s.cancel;
   $('pickNous').innerHTML = esc(s.nous) + `<small>${tot.nous}</small>`; $('pickEux').innerHTML = esc(s.eux) + `<small>${tot.eux}</small>`;
   $('kreekL').textContent = s.kreek; $('kreekOn').checked = kreekOn; $('kreekVal').value = kreekVal; $('kreekVal').hidden = !kreekOn; // value field only when kreek is on
-  $('tisaTypeL').textContent = s.tisaTypeL; $('tisaRow').hidden = mode !== 'dozen';
+  $('tisaTypeL').textContent = s.tisaTypeL; $('tisaRow').hidden = mode !== 'dozen' || tisaPass;
+  $('tisaPassL').textContent = s.tisaPass; $('tisaPass').checked = tisaPass; $('tisaContL').closest('.rw').hidden = tisaPass;
   $('dzToL').textContent = s.dzToL; $('dzTo').value = dzTo; $('dzToRow').hidden = mode !== 'dozen';
   $('tisaType').replaceChildren(new Option(s.p2m2, 'p2m2', false, tisaType === 'p2m2'), new Option(s.p7, 'p7', false, tisaType === 'p7'));
   $('tisaCont').checked = mode === 'dozen' ? tisaCont : centPts;
@@ -186,7 +198,7 @@ for (const id of ['nous', 'eux']) {
   $(id).addEventListener('focus', () => { lastField = id; if (!typing) { typing = true; render(); } });
   $(id).addEventListener('blur', () => setTimeout(() => { if (!['nous', 'eux'].includes(document.activeElement?.id)) { typing = false; render(); } }, 0));
   // a round is at most two digits (some keyboards ignore maxlength, so trim here too)
-  $(id).addEventListener('input', () => { const el = $(id), v = el.value.replace(/\D/g, '').slice(0, 2); if (el.value !== v) el.value = v; msg = ''; $('msg').textContent = '';
+  $(id).addEventListener('input', () => { const el = $(id), v = el.value.replace(/\D/g, '').slice(0, 2); if (el.value !== v) el.value = v; msg = ''; $('msg').textContent = ''; if (!!tisaCand() !== !!$('cbtns').querySelector('.tq')) render();
     const o = $(id === 'nous' ? 'eux' : 'nous'); if (v.length === 2 && o.value === '' && !WHOLE.includes(+v)) o.focus(); }); // two digits in the first field: go on to the other one (not for a score that takes the whole round)
   // keyboard Done = add the round (asks the contract when needed)
   // each field sits in its own <form> so Android shows Done (not Next); Done submits it
@@ -233,6 +245,8 @@ function done(st, src = {}) {
   state = st; msg = ''; contract = null; $('nous').value = $('eux').value = ''; // the next round may be another contract: unselect it
   render();
   fly(from);
+  const w = winner(state);
+  if (mode === 'dozen' && w && needP7(w)) askP7(state.tisa.team); // the dozen changes as soon as the hundred ends
 }
 // the number flies from where it was typed to its row on the sheet, changing colour (and value, if doubled) on the way
 function fly(from) {
@@ -315,28 +329,31 @@ function nextIfWon() {
   if (!w) return true;
   if (mode !== 'dozen') { state = after(w); return true; }
   const ts = state.tisa;
-  if (dozenWinner(dz, dzTo) || (ts && w !== ts.team && ts.type === 'p7')) { advance(); return false; } // p7 asks first
+  if (dozenWinner(dz, dzTo) || needP7(w)) { advance(); return false; } // p7 asks first
   advance(); return !dozenWinner(dz, dzTo);
 }
+// what the won hundred adds to the dozen; p7 lost by its maker needs the scorer's choice first
+const needP7 = (w) => { const ts = state.tisa; return !!ts && w !== ts.team && ts.type === 'p7' && !ts.choice; };
+const credit = (w) => { const ts = state.tisa; return ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team, ts.choice)) : recordWin(dz, w); };
 // dozen: credit the finished hundred and start the next one
 function advance() {
-  const w = winner(state), ts = state.tisa;
+  const w = winner(state);
   if (dozenWinner(dz, dzTo)) return render();
-  if (ts && w !== ts.team && ts.type === 'p7') return askP7(ts.team); // scorer chooses +6/+0 or +7/+1
+  if (needP7(w)) return askP7(state.tisa.team); // scorer chooses +6/+0 or +7/+1
   prev = { state, dz };
-  dz = hundredDone(ts ? applyDelta(dz, ts.team, tisaDelta(ts.type, w === ts.team)) : recordWin(dz, w), state, w);
+  dz = hundredDone(credit(w), state, w);
   state = after(w); msg = t().wins(w); render();
 }
 $('tisa').onclick = () => (mode === 'dozen' && !tisaAsked ? askTisaRules() : $('pick').showModal());
 // first tisa in the dozen: rule, then continue or stop; saved to settings
-function askTisaRules() {
+function askTisaRules(then = () => $('pick').showModal()) {
   const s = t(), d = $('intro');
   $('introK').hidden = true; $('introNote').textContent = s.tisaNote;
   $('introT').textContent = s.tisaTypeQ; $('introA').textContent = s.p2m2; $('introB').textContent = s.p7;
   const step2 = (type) => {
     tisaType = type;
     $('introT').textContent = s.tisaContQ; $('introA').textContent = s.yesCont; $('introB').textContent = s.noStop;
-    const fin = (cont) => { tisaCont = cont; tisaAsked = true; d.close(); render(); $('pick').showModal(); };
+    const fin = (cont) => { tisaCont = cont; tisaAsked = true; d.close(); render(); then(); };
     $('introA').onclick = () => fin(true); $('introB').onclick = () => fin(false);
   };
   $('introA').onclick = () => step2('p2m2'); $('introB').onclick = () => step2('p7');
@@ -351,16 +368,41 @@ function tisaBy(team) {
   render();
 }
 // hundred: first time ask the agreement; then end the hundred, or add the tisa's points
+// hundred: the tisa agreement (add the points / end the hundred), asked once
+function askCentRules(then) {
+  const s = t(), d = $('intro');
+  $('introK').hidden = true; $('introNote').textContent = s.tisaNote;
+  $('introT').textContent = s.centQ; $('introA').textContent = s.centPtsA; $('introB').textContent = s.centEndB;
+  const fin = (pts) => { centPts = pts; centAsked = true; d.close(); render(); then(); };
+  $('introA').onclick = () => fin(true); $('introB').onclick = () => fin(false);
+  d.showModal();
+}
+// a typed 25 / 35 / 32 / 52 against nothing: {team, v} of the field it is in, else null
+function tisaCand() {
+  if (tisaPass) return null;
+  const a = $('nous').value, b = $('eux').value, z = (x) => x === '' || +x === 0;
+  for (const [team, v, o] of [['nous', a, b], ['eux', b, a]]) if ([25, 35, 32, 52].includes(+v) && z(o)) return { team, v: +v };
+  return null;
+}
+// تيسة؟ tapped: the team that typed the number made the tisa; the agreed rules apply
+function tisaQ(team, v) {
+  const dzm = mode === 'dozen';
+  if (dzm ? !tisaAsked : !centAsked) return (dzm ? askTisaRules : askCentRules)(() => tisaQ(team, v));
+  if (!nextIfWon()) return;
+  const r = { nous: team === 'nous' ? v : 0, eux: team === 'eux' ? v : 0, contract: v === 25 || v === 32 ? 'suit' : 'santou', coinche: v === 32 || v === 52 };
+  if (dzm ? tisaCont : centPts) { // the points count and the hundred goes on (dozen: the tisa waits for its end)
+    const o = addRound(state, r); if (o.error) return;
+    return done(dzm ? { ...o.state, tisa: { team, type: tisaType, at: o.state.rounds.length } } : o.state, { [team]: $(team) });
+  }
+  $('nous').value = $('eux').value = '';
+  if (dzm) { prev = { state, dz }; dz = hundredDone(applyDelta(dz, team, tisaDelta(tisaType, null)), state, team); state = after(team); }
+  else state = endMatch(state, team);
+  render();
+}
 function centTisa(team) {
   if (!nextIfWon()) return; // a tisa after a won hundred belongs to the next one
   const s = t(), d = $('intro');
-  if (!centAsked) {
-    $('introK').hidden = true; $('introNote').textContent = s.tisaNote;
-    $('introT').textContent = s.centQ; $('introA').textContent = s.centPtsA; $('introB').textContent = s.centEndB;
-    const fin = (pts) => { centPts = pts; centAsked = true; d.close(); centTisa(team); };
-    $('introA').onclick = () => fin(true); $('introB').onclick = () => fin(false);
-    return d.showModal();
-  }
+  if (!centAsked) return askCentRules(() => centTisa(team));
   if (!centPts) { state = endMatch(state, team); return render(); }
   $('ptsT').textContent = s.ptsQ(s[team]);
   const opts = [['suit', false, 25], ['santou', false, 35], ['suit', true, 32], ['santou', true, 52]];
@@ -383,7 +425,7 @@ $('pickEux').onclick = () => tisaBy('eux');
 function askP7(maker) {
   const s = t(), m = s[maker], o = s[other(maker)];
   $('p7T').textContent = s.p7Q(m); $('p7A').textContent = s.p7A(m, o); $('p7B').textContent = s.p7B(m, o);
-  const pick = (c) => { prev = { state, dz }; dz = hundredDone(applyDelta(dz, maker, tisaDelta('p7', false, c)), state, other(maker)); state = after(other(maker)); $('p7').close(); render(); };
+  const pick = (c) => { state = { ...state, tisa: { ...state.tisa, choice: c } }; $('p7').close(); render(); }; // the tally shows it at once
   $('p7A').onclick = () => pick('a'); $('p7B').onclick = () => pick('b');
   $('p7').showModal();
 }
@@ -470,6 +512,7 @@ $('tisaCont').onchange = (e) => { if (mode === 'dozen') tisaCont = e.target.chec
 // settings: ? shows the short explanation under the name; look = theme + palette (read by applyLook in index.html)
 document.querySelectorAll('#set .hq').forEach((b) => { b.onclick = (e) => { e.preventDefault(); const h = b.nextElementSibling; h.hidden = !h.hidden; }; });
 for (const k of ['theme', 'pal']) $(k).onchange = (e) => { const L = JSON.parse(localStorage.getItem('belote-look') || '{}'); L[k] = e.target.value; localStorage.setItem('belote-look', JSON.stringify(L)); applyLook(); };
+$('tisaPass').onchange = (e) => { tisaPass = e.target.checked; render(); if (!tisaPass) (mode === 'dozen' ? askTisaRules : askCentRules)(() => {}); }; // tisa rules on: ask them now
 $('qkOn').onchange = (e) => { qkOn = e.target.checked; render(); };
 $('fillOn').onchange = (e) => { fillOn = e.target.checked; if (!fillOn) contract = null; render(); };
 $('dbbOn').onchange = (e) => { dbbOn = e.target.checked; setKreek(); };

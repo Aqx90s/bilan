@@ -125,11 +125,11 @@ svg.i{width:20px;height:20px;flex:none}
 .msg svg{width:16px;height:16px;margin-top:2px;flex:none;stroke:var(--up)}
 .save{height:48px;border-radius:14px;background:var(--gold);color:var(--on-gold);font-size:18px;font-weight:700}
 .save:active{background:var(--gold-press);transform:scale(.98)}
-.acts{display:grid;grid-template-columns:1fr 1fr 1.45fr;gap:6px}#kabta{display:none}
+.acts{display:grid;grid-template-columns:1fr 1.45fr;gap:6px}#kabta,#tisa{display:none}.chip.tq{color:var(--red);border-color:color-mix(in srgb,var(--red) 55%,transparent);font-weight:700}
 .act{white-space:nowrap;height:38px;border-radius:11px;border:1.5px solid var(--edge);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;background:var(--card);padding:0 2px}
 .act svg{width:16px;height:16px}
 .act.tisa{color:var(--red)}
-.app.dzover .chips,.app.dzover .ins,.app.dzover .save,.app.over #tisa,.app.over #kabta{display:none}
+.app.dzover .chips,.app.dzover .ins,.app.dzover .save,.app.over #tisa,.app.over #kabta,#tisa{display:none}.chip.tq{color:var(--red);border-color:color-mix(in srgb,var(--red) 55%,transparent);font-weight:700}
 .app.over .acts{grid-template-columns:1fr 2fr;gap:8px}.app.over .act{height:52px;font-size:16px}
 .app.dzover #newm{background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-size:18px;font-weight:700}
 /* dialogs = bottom sheets */
@@ -241,6 +241,7 @@ dialog button.on,dialog button[aria-pressed=true]{border-color:var(--ink);backgr
 <label class="rw" id="dzToRow"><span id="dzToL"></span><span class="ctl"><input id="dzTo" type="tel" inputmode="numeric" maxlength="2"></span></label>
 <button id="dzReset"></button>
 <label class="rw"><span id="kreekL"></span><span class="ctl"><input type="checkbox" id="kreekOn"><input id="kreekVal" type="tel" inputmode="numeric"></span></label>
+<label class="rw"><span id="tisaPassL"></span><input type="checkbox" id="tisaPass"></label>
 <div class="rw" id="tisaRow"><span class="hl"><label id="tisaTypeL" for="tisaType"></label><button type="button" class="hq">?</button><small class="hh" id="tisaTypeH" hidden></small></span><select id="tisaType"></select></div>
 <label class="rw"><span class="hl"><span id="tisaContL"></span><button type="button" class="hq">?</button><small class="hh" id="tisaContH" hidden></small></span><input type="checkbox" id="tisaCont"></label>
 <label class="rw"><span class="hl"><span id="dbbL" dir="ltr"></span><button type="button" class="hq">?</button><small class="hh" id="dbbH" hidden></small></span><input type="checkbox" id="dbbOn"></label>
